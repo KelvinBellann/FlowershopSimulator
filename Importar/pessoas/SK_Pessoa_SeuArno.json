@@ -1,0 +1,112 @@
+{
+ "id": "SeuArno",
+ "arquivo": "SK_Pessoa_SeuArno.fbx",
+ "genero": "M",
+ "faixa": "Idoso",
+ "anos": 66,
+ "funcionario": false,
+ "altura_cm": 170.8,
+ "slots": {
+  "Pele": {
+   "base": "Pele",
+   "albedo": "T_Pele_SeuArno.jpg",
+   "normal": "T_Pele_normal_idoso.png",
+   "rug": "T_Pele_rug_idoso.png",
+   "sss": [
+    0.7605246305465698,
+    0.4677838385105133,
+    0.31398874521255493
+   ]
+  },
+  "Olhos": {
+   "base": "Olho",
+   "albedo": "T_Olho_azul.png"
+  },
+  "Cilios": {
+   "base": "Cilios",
+   "albedo": "T_Cilios.png"
+  },
+  "Dentes": {
+   "base": "Cor",
+   "cor": [
+    0.7304608821868896,
+    0.6724432110786438,
+    0.5520114898681641
+   ],
+   "rug": 0.35
+  },
+  "CabeloCalota": {
+   "base": "Cabelo",
+   "cor": [
+    0.7605246305465698,
+    0.7529423832893372,
+    0.7304608821868896
+   ],
+   "albedo": "T_cabelo_liso_calota.png",
+   "normal": "T_cabelo_liso_calota_n.png"
+  },
+  "Cabelo": {
+   "base": "Cabelo",
+   "cor": [
+    0.7605246305465698,
+    0.7529423832893372,
+    0.7304608821868896
+   ],
+   "albedo": "T_cabelo_liso.png",
+   "normal": "T_cabelo_liso_n.png"
+  },
+  "Cima": {
+   "base": "Roupa",
+   "cor": [
+    0.03433980792760849,
+    0.10702311247587204,
+    0.04817182198166847
+   ],
+   "albedo": "T_Tecido_malha.png",
+   "normal": "T_Tecido_malha_n.png",
+   "rug": 0.85
+  },
+  "Baixo": {
+   "base": "Roupa",
+   "cor": [
+    0.3515326976776123,
+    0.28314879536628723,
+    0.18782076239585876
+   ],
+   "albedo": "T_Tecido_plano.png",
+   "normal": "T_Tecido_plano_n.png",
+   "rug": 0.85
+  },
+  "Sapato": {
+   "base": "Roupa",
+   "cor": [
+    0.011612244881689548,
+    0.01032982300966978,
+    0.01032982300966978
+   ],
+   "albedo": "T_Tecido_couro.png",
+   "normal": "T_Tecido_couro_n.png",
+   "rug": 0.55
+  },
+  "Sola": {
+   "base": "Roupa",
+   "cor": [
+    0.006995410192757845,
+    0.006995410192757845,
+    0.006995410192757845
+   ],
+   "albedo": "T_Tecido_couro.png",
+   "normal": "T_Tecido_couro_n.png",
+   "rug": 0.7
+  },
+  "Detalhe": {
+   "base": "Cor",
+   "cor": [
+    0.016807373613119125,
+    0.011612244881689548,
+    0.009134056977927685
+   ],
+   "rug": 0.4
+  }
+ }
+}

@@ -1,0 +1,33 @@
+# Unreal Engine: gerados pelo editor e pela compilacao
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.vscode/
+.idea/
+*.sln
+*.VC.db
+*.VC.opendb
+*.suo
+*.user
+*.ncb
+*.sdf
+*.opensdf
+*.pdb
+*.ilk
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+Build/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+*.tmp
+*.bak
+*~
+
+# Geradores locais e pacotes de transferencia
+*.zip

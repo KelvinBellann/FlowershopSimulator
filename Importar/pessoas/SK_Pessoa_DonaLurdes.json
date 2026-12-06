@@ -1,0 +1,123 @@
+{
+ "id": "DonaLurdes",
+ "arquivo": "SK_Pessoa_DonaLurdes.fbx",
+ "genero": "F",
+ "faixa": "Idoso",
+ "anos": 68,
+ "funcionario": false,
+ "altura_cm": 155.3,
+ "slots": {
+  "Pele": {
+   "base": "Pele",
+   "albedo": "T_Pele_DonaLurdes.jpg",
+   "normal": "T_Pele_normal_idoso.png",
+   "rug": "T_Pele_rug_idoso.png",
+   "sss": [
+    0.7605246305465698,
+    0.49102088809013367,
+    0.3613068759441376
+   ]
+  },
+  "Olhos": {
+   "base": "Olho",
+   "albedo": "T_Olho_azul.png"
+  },
+  "Cilios": {
+   "base": "Cilios",
+   "albedo": "T_Cilios.png"
+  },
+  "Dentes": {
+   "base": "Cor",
+   "cor": [
+    0.7304608821868896,
+    0.6724432110786438,
+    0.5520114898681641
+   ],
+   "rug": 0.35
+  },
+  "CabeloCalota": {
+   "base": "Cabelo",
+   "cor": [
+    0.6104956269264221,
+    0.590618908405304,
+    0.5647116303443909
+   ],
+   "albedo": "T_cabelo_liso_calota.png",
+   "normal": "T_cabelo_liso_calota_n.png"
+  },
+  "Cabelo": {
+   "base": "Cabelo",
+   "cor": [
+    0.6104956269264221,
+    0.590618908405304,
+    0.5647116303443909
+   ],
+   "albedo": "T_cabelo_liso.png",
+   "normal": "T_cabelo_liso_n.png"
+  },
+  "Cima": {
+   "base": "Roupa",
+   "cor": [
+    0.8713672161102295,
+    0.8227858543395996,
+    0.7304608821868896
+   ],
+   "albedo": "T_Tecido_plano.png",
+   "normal": "T_Tecido_plano_n.png",
+   "rug": 0.85
+  },
+  "Baixo": {
+   "base": "Roupa",
+   "cor": [
+    0.51491779088974,
+    0.4286905825138092,
+    0.3049873411655426
+   ],
+   "albedo": "T_Tecido_plano.png",
+   "normal": "T_Tecido_plano_n.png",
+   "rug": 0.85
+  },
+  "Sapato": {
+   "base": "Roupa",
+   "cor": [
+    0.16202940046787262,
+    0.0802198275923729,
+    0.045186202973127365
+   ],
+   "albedo": "T_Tecido_couro.png",
+   "normal": "T_Tecido_couro_n.png",
+   "rug": 0.55
+  },
+  "Sola": {
+   "base": "Roupa",
+   "cor": [
+    0.03189602866768837,
+    0.021219009533524513,
+    0.016807373613119125
+   ],
+   "albedo": "T_Tecido_couro.png",
+   "normal": "T_Tecido_couro_n.png",
+   "rug": 0.7
+  },
+  "Casaco": {
+   "base": "Roupa",
+   "cor": [
+    0.3049873411655426,
+    0.1811642348766327,
+    0.37626221776008606
+   ],
+   "albedo": "T_Tecido_tricot.png",
+   "normal": "T_Tecido_tricot_n.png",
+   "rug": 0.85
+  },
+  "Detalhe": {
+   "base": "Cor",
+   "cor": [
+    0.3049873411655426,
+    0.18782076239585876,
+    0.10224174708127975
+   ],
+   "rug": 0.4
+  }
+ }
+}

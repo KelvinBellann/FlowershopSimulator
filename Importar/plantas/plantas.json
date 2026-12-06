@@ -1,0 +1,742 @@
+[
+  {
+    "id": "rosa",
+    "nome": "Rosa",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.45,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "orquidea",
+    "nome": "Orquidea",
+    "categoria": "corte",
+    "suporte": "qualquer",
+    "altura": 0.55,
+    "diametro": 0.17,
+    "vaso": "branco",
+    "variantes": 2
+  },
+  {
+    "id": "lirio",
+    "nome": "Lirio",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.65,
+    "diametro": 0.21,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "girassol",
+    "nome": "Girassol",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.8,
+    "diametro": 0.21,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "alstroemeria",
+    "nome": "Alstroemeria",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.55,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "gerbera",
+    "nome": "Gerbera",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.42,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "margarida",
+    "nome": "Margarida",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.4,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "lisianthus",
+    "nome": "Lisianthus",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.6,
+    "diametro": 0.21,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "cravo",
+    "nome": "Cravo",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.5,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "crisantemo",
+    "nome": "Crisantemo",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.35,
+    "diametro": 0.15,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "tulipa",
+    "nome": "Tulipa",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.42,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "copo_de_leite",
+    "nome": "Copo-de-leite",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.6,
+    "diametro": 0.21,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "boca_de_leao",
+    "nome": "Boca-de-leao",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.6,
+    "diametro": 0.21,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "gladiolo",
+    "nome": "Gladiolo",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.85,
+    "diametro": 0.28,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "amarilis",
+    "nome": "Amarilis",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.7,
+    "diametro": 0.21,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "violeta",
+    "nome": "Violeta",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.16,
+    "diametro": 0.11,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "begonia",
+    "nome": "Begonia",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.25,
+    "diametro": 0.15,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "azaleia",
+    "nome": "Azaleia",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.38,
+    "diametro": 0.17,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "kalanchoe",
+    "nome": "Kalanchoe",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.26,
+    "diametro": 0.15,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "rosa_do_deserto",
+    "nome": "Rosa-do-deserto",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.4,
+    "diametro": 0.17,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "hortensia",
+    "nome": "Hortensia",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.42,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "amor_perfeito",
+    "nome": "Amor-perfeito",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.16,
+    "diametro": 0.11,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "anturio",
+    "nome": "Anturio",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.5,
+    "diametro": 0.17,
+    "vaso": "branco",
+    "variantes": 2
+  },
+  {
+    "id": "bromelia",
+    "nome": "Bromelia",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.4,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "dalia",
+    "nome": "Dalia",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.5,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "primula",
+    "nome": "Primula",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.15,
+    "diametro": 0.11,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "ciclame",
+    "nome": "Ciclame",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.25,
+    "diametro": 0.15,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "bico_papagaio",
+    "nome": "Poinsetia (flor-do-natal)",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.42,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "lavanda",
+    "nome": "Lavanda",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.45,
+    "diametro": 0.17,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "onze_horas",
+    "nome": "Onze-horas",
+    "categoria": "vaso",
+    "suporte": "qualquer",
+    "altura": 0.15,
+    "diametro": 0.11,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "suculenta",
+    "nome": "Suculentas variadas",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.12,
+    "diametro": 0.11,
+    "vaso": "terracota",
+    "variantes": 1
+  },
+  {
+    "id": "cacto",
+    "nome": "Cacto",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.3,
+    "diametro": 0.15,
+    "vaso": "terracota",
+    "variantes": 1
+  },
+  {
+    "id": "jiboia",
+    "nome": "Jiboia",
+    "categoria": "folhagem",
+    "suporte": "pendente",
+    "altura": 0.3,
+    "diametro": 0.15,
+    "vaso": "preto",
+    "variantes": 1
+  },
+  {
+    "id": "zamioculca",
+    "nome": "Zamioculca",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.55,
+    "diametro": 0.17,
+    "vaso": "branco",
+    "variantes": 1
+  },
+  {
+    "id": "espada_sao_jorge",
+    "nome": "Espada-de-sao-jorge",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.6,
+    "diametro": 0.21,
+    "vaso": "terracota",
+    "variantes": 1
+  },
+  {
+    "id": "costela_de_adao",
+    "nome": "Costela-de-adao",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.7,
+    "diametro": 0.21,
+    "vaso": "branco",
+    "variantes": 1
+  },
+  {
+    "id": "filodendro",
+    "nome": "Filodendro",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.55,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 1
+  },
+  {
+    "id": "pacova",
+    "nome": "Pacova",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.5,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 1
+  },
+  {
+    "id": "maranta",
+    "nome": "Maranta",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.3,
+    "diametro": 0.15,
+    "vaso": "preto",
+    "variantes": 1
+  },
+  {
+    "id": "dracena",
+    "nome": "Dracena",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.8,
+    "diametro": 0.21,
+    "vaso": "preto",
+    "variantes": 1
+  },
+  {
+    "id": "comigo_ninguem_pode",
+    "nome": "Comigo-ninguem-pode",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.5,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 1
+  },
+  {
+    "id": "strelitzia",
+    "nome": "Strelitzia (flor-da-rainha)",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.9,
+    "diametro": 0.28,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "palmeira_rafia",
+    "nome": "Palmeira-rafia",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 1,
+    "diametro": 0.28,
+    "vaso": "preto",
+    "variantes": 1
+  },
+  {
+    "id": "palmeira_fenix",
+    "nome": "Palmeira-fenix",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 1,
+    "diametro": 0.28,
+    "vaso": "terracota",
+    "variantes": 1
+  },
+  {
+    "id": "samambaia",
+    "nome": "Samambaia grande (cuia)",
+    "categoria": "folhagem",
+    "suporte": "pendente",
+    "altura": 0.6,
+    "diametro": 0.3,
+    "vaso": "cuia",
+    "variantes": 1
+  },
+  {
+    "id": "samambaia_mini",
+    "nome": "Samambaia mini (P11)",
+    "categoria": "folhagem",
+    "suporte": "qualquer",
+    "altura": 0.2,
+    "diametro": 0.11,
+    "vaso": "preto",
+    "variantes": 1
+  },
+  {
+    "id": "samambaia_media",
+    "nome": "Samambaia media (P15)",
+    "categoria": "folhagem",
+    "suporte": "qualquer",
+    "altura": 0.38,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 1
+  },
+  {
+    "id": "avenca",
+    "nome": "Avenca",
+    "categoria": "folhagem",
+    "suporte": "qualquer",
+    "altura": 0.3,
+    "diametro": 0.15,
+    "vaso": "terracota",
+    "variantes": 1
+  },
+  {
+    "id": "renda_portuguesa",
+    "nome": "Renda portuguesa",
+    "categoria": "folhagem",
+    "suporte": "pendente",
+    "altura": 0.45,
+    "diametro": 0.3,
+    "vaso": "cuia",
+    "variantes": 1
+  },
+  {
+    "id": "buxinho",
+    "nome": "Buxinho",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.5,
+    "diametro": 0.17,
+    "vaso": "terracota",
+    "variantes": 1
+  },
+  {
+    "id": "hibisco",
+    "nome": "Hibisco",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.55,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "ixora",
+    "nome": "Ixora",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.45,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "jasmim",
+    "nome": "Jasmim",
+    "categoria": "folhagem",
+    "suporte": "qualquer",
+    "altura": 0.4,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "bonsai",
+    "nome": "Bonsai",
+    "categoria": "folhagem",
+    "suporte": "mesa",
+    "altura": 0.4,
+    "diametro": 0.32,
+    "vaso": "bandeja",
+    "variantes": 1
+  },
+  {
+    "id": "peonia",
+    "nome": "Peonia",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.55,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "ranunculo",
+    "nome": "Ranunculo",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.45,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "fresia",
+    "nome": "Fresia",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.5,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "iris",
+    "nome": "Iris",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.6,
+    "diametro": 0.21,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "gipsofila",
+    "nome": "Gipsofila (mosquitinho)",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.55,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "estatice",
+    "nome": "Estatice",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.55,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "protea",
+    "nome": "Protea",
+    "categoria": "corte",
+    "suporte": "mesa",
+    "altura": 0.6,
+    "diametro": 0.21,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "camelia",
+    "nome": "Camelia",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.5,
+    "diametro": 0.17,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "gardenia",
+    "nome": "Gardenia",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.45,
+    "diametro": 0.17,
+    "vaso": "branco",
+    "variantes": 2
+  },
+  {
+    "id": "lirio_da_paz",
+    "nome": "Lirio-da-paz",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.5,
+    "diametro": 0.17,
+    "vaso": "branco",
+    "variantes": 2
+  },
+  {
+    "id": "petunia",
+    "nome": "Petunia",
+    "categoria": "vaso",
+    "suporte": "qualquer",
+    "altura": 0.3,
+    "diametro": 0.15,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "geranio",
+    "nome": "Geranio",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.35,
+    "diametro": 0.15,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "cravina",
+    "nome": "Cravina",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.3,
+    "diametro": 0.15,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "lantana",
+    "nome": "Lantana",
+    "categoria": "vaso",
+    "suporte": "mesa",
+    "altura": 0.4,
+    "diametro": 0.17,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "hera",
+    "nome": "Hera",
+    "categoria": "pendente",
+    "suporte": "pendente",
+    "altura": 0.35,
+    "diametro": 0.15,
+    "vaso": "preto",
+    "variantes": 1
+  },
+  {
+    "id": "peperomia",
+    "nome": "Peperomia",
+    "categoria": "pendente",
+    "suporte": "qualquer",
+    "altura": 0.25,
+    "diametro": 0.15,
+    "vaso": "branco",
+    "variantes": 1
+  },
+  {
+    "id": "columeia",
+    "nome": "Columeia",
+    "categoria": "pendente",
+    "suporte": "pendente",
+    "altura": 0.35,
+    "diametro": 0.15,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "flor_de_maio",
+    "nome": "Flor-de-maio",
+    "categoria": "pendente",
+    "suporte": "pendente",
+    "altura": 0.35,
+    "diametro": 0.15,
+    "vaso": "preto",
+    "variantes": 2
+  },
+  {
+    "id": "fucsia",
+    "nome": "Fucsia (brinco-de-princesa)",
+    "categoria": "pendente",
+    "suporte": "pendente",
+    "altura": 0.35,
+    "diametro": 0.15,
+    "vaso": "terracota",
+    "variantes": 2
+  },
+  {
+    "id": "lagrima_de_cristo",
+    "nome": "Lagrima-de-cristo",
+    "categoria": "pendente",
+    "suporte": "pendente",
+    "altura": 0.35,
+    "diametro": 0.15,
+    "vaso": "preto",
+    "variantes": 2
+  }
+]

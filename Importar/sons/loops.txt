@@ -1,0 +1,12 @@
+agua_aspersor
+agua_bomba
+agua_corrente
+motor_lenta
+motor_rodando
+caminhao_re
+empilhadeira
+abelhas
+passaros
+vento
+exaustor
+grilos

@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"Category": "",
+	"Description": "Floricultura Simulator - prototipo Unreal",
+	"Modules": [
+		{
+			"Name": "FloriculturaUnreal",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [ "Engine" ]
+		}
+	],
+	"Plugins": [
+		{ "Name": "ProceduralMeshComponent", "Enabled": true },
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true }
+	]
+}

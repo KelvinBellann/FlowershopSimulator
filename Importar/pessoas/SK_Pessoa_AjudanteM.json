@@ -1,0 +1,127 @@
+{
+ "id": "AjudanteM",
+ "arquivo": "SK_Pessoa_AjudanteM.fbx",
+ "genero": "M",
+ "faixa": "Jovem",
+ "anos": 27,
+ "funcionario": true,
+ "altura_cm": 173.3,
+ "slots": {
+  "Pele": {
+   "base": "Pele",
+   "albedo": "T_Pele_AjudanteM.jpg",
+   "normal": "T_Pele_normal_jovem.png",
+   "rug": "T_Pele_rug_jovem.png",
+   "sss": [
+    0.3049873411655426,
+    0.13286833465099335,
+    0.06480327993631363
+   ]
+  },
+  "Olhos": {
+   "base": "Olho",
+   "albedo": "T_Olho_escuro.png"
+  },
+  "Cilios": {
+   "base": "Cilios",
+   "albedo": "T_Cilios.png"
+  },
+  "Dentes": {
+   "base": "Cor",
+   "cor": [
+    0.7304608821868896,
+    0.6724432110786438,
+    0.5520114898681641
+   ],
+   "rug": 0.35
+  },
+  "CabeloCalota": {
+   "base": "Cabelo",
+   "cor": [
+    0.008023192174732685,
+    0.005605391226708889,
+    0.004024717025458813
+   ],
+   "albedo": "T_cabelo_liso_calota.png",
+   "normal": "T_cabelo_liso_calota_n.png"
+  },
+  "Cabelo": {
+   "base": "Cabelo",
+   "cor": [
+    0.008023192174732685,
+    0.005605391226708889,
+    0.004024717025458813
+   ],
+   "albedo": "T_cabelo_liso.png",
+   "normal": "T_cabelo_liso_n.png"
+  },
+  "Cima": {
+   "base": "Roupa",
+   "cor": [
+    0.921582043170929,
+    0.9130986928939819,
+    0.8713672161102295
+   ],
+   "albedo": "T_Tecido_malha.png",
+   "normal": "T_Tecido_malha_n.png",
+   "rug": 0.85
+  },
+  "Baixo": {
+   "base": "Roupa",
+   "cor": [
+    0.015996292233467102,
+    0.015996292233467102,
+    0.019382361322641373
+   ],
+   "albedo": "T_Tecido_plano.png",
+   "normal": "T_Tecido_plano_n.png",
+   "rug": 0.85
+  },
+  "Sapato": {
+   "base": "Roupa",
+   "cor": [
+    0.012983030639588833,
+    0.012983030639588833,
+    0.014443843625485897
+   ],
+   "albedo": "T_Tecido_malha.png",
+   "normal": "T_Tecido_malha_n.png",
+   "rug": 0.8
+  },
+  "Sola": {
+   "base": "Roupa",
+   "cor": [
+    0.830769956111908,
+    0.830769956111908,
+    0.830769956111908
+   ],
+   "albedo": "T_Tecido_couro.png",
+   "normal": "T_Tecido_couro_n.png",
+   "rug": 0.7
+  },
+  "Avental": {
+   "base": "Roupa",
+   "cor": [
+    0.0284260381013155,
+    0.19461780786514282,
+    0.0423114113509655
+   ],
+   "albedo": "T_Tecido_lona.png",
+   "normal": "T_Tecido_lona_n.png",
+   "rug": 0.9
+  },
+  "Cracha": {
+   "base": "Cracha",
+   "albedo": "T_Cracha.png"
+  },
+  "Detalhe": {
+   "base": "Cor",
+   "cor": [
+    0.021219009533524513,
+    0.016807373613119125,
+    0.012983030639588833
+   ],
+   "rug": 0.4
+  }
+ }
+}

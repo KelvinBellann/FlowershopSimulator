@@ -1,0 +1,101 @@
+{
+ "id": "DonaNeusa",
+ "arquivo": "SK_Pessoa_DonaNeusa.fbx",
+ "genero": "F",
+ "faixa": "Idoso",
+ "anos": 73,
+ "funcionario": false,
+ "altura_cm": 157.4,
+ "slots": {
+  "Pele": {
+   "base": "Pele",
+   "albedo": "T_Pele_DonaNeusa.jpg",
+   "normal": "T_Pele_normal_idoso.png",
+   "rug": "T_Pele_rug_idoso.png",
+   "sss": [
+    0.1811642348766327,
+    0.0802198275923729,
+    0.0423114113509655
+   ]
+  },
+  "Olhos": {
+   "base": "Olho",
+   "albedo": "T_Olho_escuro.png"
+  },
+  "Cilios": {
+   "base": "Cilios",
+   "albedo": "T_Cilios.png"
+  },
+  "Dentes": {
+   "base": "Cor",
+   "cor": [
+    0.7304608821868896,
+    0.6724432110786438,
+    0.5520114898681641
+   ],
+   "rug": 0.35
+  },
+  "CabeloCalota": {
+   "base": "Cabelo",
+   "cor": [
+    0.8069523572921753,
+    0.7912980318069458,
+    0.7605246305465698
+   ],
+   "albedo": "T_cabelo_cacheado_calota.png",
+   "normal": "T_cabelo_cacheado_calota_n.png"
+  },
+  "Cabelo": {
+   "base": "Cabelo",
+   "cor": [
+    0.8069523572921753,
+    0.7912980318069458,
+    0.7605246305465698
+   ],
+   "albedo": "T_cabelo_cacheado.png",
+   "normal": "T_cabelo_cacheado_n.png"
+  },
+  "Cima": {
+   "base": "Roupa",
+   "cor": [
+    0.06480327993631363,
+    0.14995978772640228,
+    0.31398874521255493
+   ],
+   "albedo": "T_Tecido_plano.png",
+   "normal": "T_Tecido_plano_n.png",
+   "rug": 0.85
+  },
+  "Sapato": {
+   "base": "Roupa",
+   "cor": [
+    0.011612244881689548,
+    0.01032982300966978,
+    0.01032982300966978
+   ],
+   "albedo": "T_Tecido_couro.png",
+   "normal": "T_Tecido_couro_n.png",
+   "rug": 0.55
+  },
+  "Sola": {
+   "base": "Roupa",
+   "cor": [
+    0.009721217676997185,
+    0.009721217676997185,
+    0.009721217676997185
+   ],
+   "albedo": "T_Tecido_couro.png",
+   "normal": "T_Tecido_couro_n.png",
+   "rug": 0.7
+  },
+  "Detalhe": {
+   "base": "Cor",
+   "cor": [
+    0.012983030639588833,
+    0.011612244881689548,
+    0.011612244881689548
+   ],
+   "rug": 0.4
+  }
+ }
+}

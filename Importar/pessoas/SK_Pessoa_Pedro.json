@@ -1,0 +1,112 @@
+{
+ "id": "Pedro",
+ "arquivo": "SK_Pessoa_Pedro.fbx",
+ "genero": "M",
+ "faixa": "Jovem",
+ "anos": 25,
+ "funcionario": false,
+ "altura_cm": 172.4,
+ "slots": {
+  "Pele": {
+   "base": "Pele",
+   "albedo": "T_Pele_Pedro.jpg",
+   "normal": "T_Pele_normal_jovem.png",
+   "rug": "T_Pele_rug_jovem.png",
+   "sss": [
+    0.7304608821868896,
+    0.4341537058353424,
+    0.2874408960342407
+   ]
+  },
+  "Olhos": {
+   "base": "Olho",
+   "albedo": "T_Olho_verde.png"
+  },
+  "Cilios": {
+   "base": "Cilios",
+   "albedo": "T_Cilios.png"
+  },
+  "Dentes": {
+   "base": "Cor",
+   "cor": [
+    0.7304608821868896,
+    0.6724432110786438,
+    0.5520114898681641
+   ],
+   "rug": 0.35
+  },
+  "CabeloCalota": {
+   "base": "Cabelo",
+   "cor": [
+    0.10702311247587204,
+    0.04817182198166847,
+    0.021219009533524513
+   ],
+   "albedo": "T_cabelo_liso_calota.png",
+   "normal": "T_cabelo_liso_calota_n.png"
+  },
+  "Cabelo": {
+   "base": "Cabelo",
+   "cor": [
+    0.10702311247587204,
+    0.04817182198166847,
+    0.021219009533524513
+   ],
+   "albedo": "T_cabelo_liso.png",
+   "normal": "T_cabelo_liso_n.png"
+  },
+  "Cima": {
+   "base": "Roupa",
+   "cor": [
+    0.3049873411655426,
+    0.3049873411655426,
+    0.31398874521255493
+   ],
+   "albedo": "T_Tecido_malha.png",
+   "normal": "T_Tecido_malha_n.png",
+   "rug": 0.85
+  },
+  "Baixo": {
+   "base": "Roupa",
+   "cor": [
+    0.038204364478588104,
+    0.07036010921001434,
+    0.17144109308719635
+   ],
+   "albedo": "T_Tecido_jeans.png",
+   "normal": "T_Tecido_jeans_n.png",
+   "rug": 0.85
+  },
+  "Sapato": {
+   "base": "Roupa",
+   "cor": [
+    0.026241222396492958,
+    0.026241222396492958,
+    0.03189602866768837
+   ],
+   "albedo": "T_Tecido_malha.png",
+   "normal": "T_Tecido_malha_n.png",
+   "rug": 0.8
+  },
+  "Sola": {
+   "base": "Roupa",
+   "cor": [
+    0.7912980318069458,
+    0.7912980318069458,
+    0.7912980318069458
+   ],
+   "albedo": "T_Tecido_couro.png",
+   "normal": "T_Tecido_couro_n.png",
+   "rug": 0.7
+  },
+  "Detalhe": {
+   "base": "Cor",
+   "cor": [
+    0.045186202973127365,
+    0.021219009533524513,
+    0.011612244881689548
+   ],
+   "rug": 0.4
+  }
+ }
+}

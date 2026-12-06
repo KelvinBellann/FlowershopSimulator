@@ -1,0 +1,14 @@
+Floricultura Simulator - prototipo na Unreal Engine 5
+
+1. Instale a Unreal Engine 5 (Epic Games Launcher) e o Visual Studio com "Desenvolvimento de jogos com C++".
+2. Clique com o botao direito em FloriculturaUnreal.uproject e escolha "Switch Unreal Engine version" (a versao instalada).
+3. Abra o FloriculturaUnreal.uproject. Na pergunta sobre modulos que faltam, clique em Sim para compilar.
+4. Na primeira abertura o script importa as plantas do jogo (alguns minutos, com barra de progresso).
+5. Aperte Play (Alt+P).
+
+Controles: WASD andar, Shift correr, Espaco pular, E usar, 1 estufa, 2 loja, 3 patio, 4 irrigacao, T avanca uma hora.
+
+Pastas:
+- Source/FloriculturaUnreal: codigo C++ (mundo montado por codigo, jogador, HUD).
+- Content/Python/init_unreal.py: importa texturas e plantas e cria os materiais.
+- Importar/plantas: as 74 especies do jogo exportadas da versao Unity (.glb), 2 cores cada.
