@@ -264,11 +264,6 @@ bool BaldesExpo::Maco(const FString& Id, const FTransform& T, const FForma& F, c
 	FRandomStream R(Semente);
 	const float Giro0 = R.FRandRange(0.f, BE_DOIS_PI);
 	const float ZBorda = F.Altura - 0.5f;
-	// Parede de dentro do balde: as folhas e o talo nao atravessam abaixo da borda (HastesCorte::EncaixarNoRecipiente).
-	HastesCorte::FRecipienteHaste Boca;
-	Boca.RaioFundo = F.RaioBaixo - BE_PAREDE;
-	Boca.RaioBoca = F.RaioTopo - BE_PAREDE;
-	Boca.Altura = F.Altura;
 	for (int32 i = 0; i < N; i++)
 	{
 		UStaticMesh* Malha = HastesCorte::Haste(Id, HastesCorte::SortearVariante(R, Tipo.Botoes));
@@ -304,11 +299,10 @@ bool BaldesExpo::Maco(const FString& Id, const FTransform& T, const FForma& F, c
 			const float Topo = ZPe + Comp * Escala * FMath::Cos(Inc);
 			if (Topo > Limite) Escala = FMath::Max(BE_ESCALA_MIN, (Limite - ZPe) / FMath::Max(Comp * FMath::Cos(Inc), 1.f));
 		}
-		const float Giro = R.FRandRange(0.f, BE_DOIS_PI);
+		const FQuat Q = FQuat::FindBetweenNormals(FVector::UpVector, Eixo) * FQuat(FVector::UpVector, R.FRandRange(0.f, BE_DOIS_PI));
 		HastesCorte::FHastePosta P;
 		P.Malha = Malha;
-		// Gira no talo, endireita ou sobe o pe (escondido no balde) se alguma folha fosse passar pela parede.
-		P.Xf = HastesCorte::EncaixarNoRecipiente(Malha, Pe, Eixo, Giro, Escala, Boca, AlturaMax) * T;
+		P.Xf = FTransform(Q, Pe, FVector(Escala)) * T;
 		Saida.Add(P);
 	}
 	return Saida.Num() > 0;

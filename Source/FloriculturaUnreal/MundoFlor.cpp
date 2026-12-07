@@ -32,7 +32,6 @@
 #include "Buques.h"
 #include "IluminacaoExterna.h"
 #include "Banheiro.h"
-#include "EncaixePlanta.h"
 
 namespace
 {
@@ -429,28 +428,21 @@ void AMundoFlor::Canteiro(float CX, float CZ, float W, float D, const TArray<FSt
 	Caixa(CX + W / 2.f - E / 2.f, A / 2.f, CZ, E, A, D - 2.f * E, Tijolo);
 	Caixa(CX, A - 0.03f, CZ, W - 2.f * E, 0.04f, D - 2.f * E, Terra, TEXT(""), false);
 	if (Especies.Num() == 0) return;
-	// Mudas encaixadas (EncaixePlanta.cpp): nada passa por dentro da parede abaixo da borda (pode transbordar por cima),
-	// fileira unica no meio quando o canteiro e estreito, espacadas pelo tamanho real de cada uma.
-	FEncaixeRecipiente Rec;
-	Rec.Centro = U(CX, 0.f, CZ);
-	Rec.MeioX = (D / 2.f - E) * 100.f;   // U(): o z da Unity vira o X da Unreal
-	Rec.MeioY = (W / 2.f - E) * 100.f;
-	Rec.Parede = E * 100.f;
-	Rec.ZBorda = A * 100.f;
-	Rec.ZTerra = Rec.ZTerraMax = (A - 0.01f) * 100.f;   // topo da terra acima
-	Rec.ZChao = 0.f;
-	// Canteiro quadrado pequeno e pe de arvore (Paisagem): o meio fica livre para o tronco.
-	const bool bPeDeArvore = FMath::IsNearlyEqual(W, D, 0.01f) && W < 1.5f;
-	EncaixePlanta::Preencher(this, Rec, Especies, Semente, 0.9f, 1.15f, bPeDeArvore);
+	FRandomStream R(Semente);
+	int32 n = 0;
+	for (float X = -W / 2.f + 0.22f; X <= W / 2.f - 0.2f; X += 0.3f)
+		for (float Z = -D / 2.f + 0.22f; Z <= D / 2.f - 0.2f; Z += 0.3f)
+		{
+			const FString& Esp = Especies[R.RandHelper(Especies.Num())];
+			Enfeitar(Esp, U(CX + X + R.FRandRange(-0.04f, 0.04f), 0.13f, CZ + Z + R.FRandRange(-0.04f, 0.04f)), R.FRandRange(0.f, 360.f), R.FRandRange(0.9f, 1.15f), Semente * 131 + n++);
+		}
 }
 
 void AMundoFlor::Placa(const FString& T, float X, float Z, const FString& CorHex)
 {
 	Tubo(U(X, 0.f, Z), U(X, 1.0f, Z), 0.02f, Cor(TEXT("#3b3b3b"), 0.6f, 0.4f));
 	Caixa(X, 1.14f, Z, 1.0f, 0.3f, 0.03f, Cor(CorHex, 0.7f), TEXT("Placa da linha"));
-	// Texto cabe na placa de 1 m: encolhe quando o nome e longo (ex.: "Samambaia media").
-	const float Tam = FMath::Min(15.f, 90.f / (FMath::Max(1, T.Len()) * 0.62f));
-	Texto(T, U(X, 1.14f, Z + 0.02f), 0.f, Tam, FColor::White);
+	Texto(T, U(X, 1.14f, Z + 0.02f), 0.f, 15.f, FColor::White);
 }
 
 UMaterialInterface* AMundoFlor::MaterialPorNome(const FString& Nome) const

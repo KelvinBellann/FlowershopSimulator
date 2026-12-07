@@ -26,8 +26,6 @@ namespace
 	constexpr float CAIXA_ALT = 0.95f, CAIXA_TOPO = 1.0f;         // corpo e tampo de 5 cm (onde as coisas apoiam)
 	constexpr float CAIXA_BEIRAL_C = 0.06f, CAIXA_BEIRAL_A = 0.04f, CAIXA_BEIRAL_L = 0.03f;   // tampo passando do corpo
 	constexpr float CAIXA_RODAPE = 0.1f;                           // rodape recuado
-	constexpr float CAIXA_VASO_RAIO = 5.5f, CAIXA_VASO_ALT = 19.f;  // vaso de vidro das flores do balcao (cm)
-	constexpr float CAIXA_VASO_PAREDE = 0.35f;                     // parede do vidro (a mesma do ObjVasoVidro)
 	constexpr float CAIXA_FRISO = 0.93f;                           // topo da frente: 2 cm de sombra embaixo do tampo
 	constexpr float CAIXA_NICHO_FUNDO = 8.78f;                     // fundo dos nichos do lado do cliente
 	constexpr float CAIXA_PRAT_FUNDO = 8.6f;                       // fundo das prateleiras abertas do lado da atendente
@@ -786,19 +784,14 @@ namespace
 		{
 			UMaterialInterface* Agua = M->Filme(TEXT("#bfe3ee"), 0.3f);
 			const FVector Fundo = CaixaU(5.0f, T, 8.84f);
-			ObjVasoVidro(G, Vidro, Agua, FTransform(Fundo), CAIXA_VASO_RAIO, CAIXA_VASO_ALT, 12.f);
-			// Parede de dentro do vidro: folha e talo nao atravessam o vidro abaixo da boca (HastesCorte).
-			HastesCorte::FRecipienteHaste Boca;
-			Boca.Centro = Fundo;
-			Boca.RaioFundo = Boca.RaioBoca = CAIXA_VASO_RAIO - CAIXA_VASO_PAREDE;
-			Boca.Altura = CAIXA_VASO_ALT;
+			ObjVasoVidro(G, Vidro, Agua, FTransform(Fundo), 5.5f, 19.f, 12.f);
 			struct FCaixaMaco { const TCHAR* Id; int32 N; float Alt; float Abre; };
 			const FCaixaMaco Macos[] = { { TEXT("rosa_rosa"), 5, 46.f, 18.f }, { TEXT("lisianthus_branco"), 3, 50.f, 24.f }, { TEXT("gipsofila"), 3, 48.f, 28.f }, { TEXT("eucalipto"), 3, 52.f, 30.f } };
 			int32 Semente = 90;
 			for (const FCaixaMaco& Mc : Macos)
 			{
 				TArray<HastesCorte::FHastePosta> Postas;
-				if (HastesCorte::Leque(Mc.Id, Fundo + FVector(0.f, 0.f, 1.2f), Mc.Alt, 4.f, Mc.N, Semente++, Mc.Abre, 0.15f, Postas, &Boca))
+				if (HastesCorte::Leque(Mc.Id, Fundo + FVector(0.f, 0.f, 1.2f), Mc.Alt, 4.f, Mc.N, Semente++, Mc.Abre, 0.15f, Postas))
 					for (const HastesCorte::FHastePosta& Pp : Postas) G.Instancia(Pp.Malha, Pp.Xf);
 			}
 		}

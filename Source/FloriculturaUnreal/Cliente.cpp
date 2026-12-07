@@ -34,12 +34,7 @@ namespace
 	constexpr float NPC_LETRA = 7.f;                   // cm, altura da letra do balao
 	constexpr int32 NPC_LETRAS_LINHA = 26;
 	constexpr float NPC_GIRO_ANDANDO = 300.f;          // graus/s
-	constexpr float NPC_GIRO_PARADO = 130.f;          // graus/s (os pes acompanham com passinhos)
-	constexpr float NPC_GIRO_FREIO = 4.f;             // graus/s por grau que falta: o giro desacelera no fim
-	constexpr float NPC_ESPIADA_MIN = 1.8f, NPC_ESPIADA_MAX = 5.f;   // s entre espiadas
-	constexpr float NPC_ESPIADA_FRENTE = 0.3f;        // chance de so olhar para a frente
-	constexpr float NPC_ESPIADA_PESSOA = 0.4f;        // chance de olhar alguem perto
-	constexpr float NPC_ESPIADA_ALCANCE = 450.f;      // cm
+	constexpr float NPC_GIRO_PARADO = 170.f;
 
 	// Paletas fixas (o AMundoFlor guarda um material por cor; paleta fechada = poucos materiais).
 	const TCHAR* NPC_PELES[] = { TEXT("#f6d5b8"), TEXT("#efc4a0"), TEXT("#e3b083"), TEXT("#d39a6a"), TEXT("#b97a4f"), TEXT("#9a6240"), TEXT("#7a4a2e"), TEXT("#55321f") };
@@ -220,13 +215,7 @@ namespace
 	constexpr float NPC_SACOLA_PAREDE = 0.6f;         // cm de papel
 	constexpr float NPC_SACOLA_MAX_DIAM = 17.5f;      // cm: vaso ate P17 vai na sacola; maior vai embrulhado
 	constexpr float NPC_SACOLA_MAX_ALT = 60.f;        // cm de planta
-	constexpr float NPC_VASS_EIXO_MIN = 0.35f;        // o cabo nunca deita mais que isso (seno da elevacao)
-	constexpr float NPC_CEL_GIRO = 35.f;              // graus entre os dedos e o comprido do celular (mao direita)
-	constexpr float NPC_CEL_AVANCO = 2.f;             // cm do centro da palma ate o centro do celular (para a ponta)
-	constexpr float NPC_GRAVIDADE = 980.f;            // cm/s2
-	constexpr float NPC_PENDULO_AMORT = 0.22f;        // fracao do amortecimento critico (sacola de papel balanca e para)
-	constexpr float NPC_PENDULO_ACEL = 900.f;         // cm/s2: limite (teleporte, troca brusca)
-	constexpr float NPC_PENDULO_ACESSORIO = 18.f;     // cm da mao ate o centro do acessorio pendurado
+	constexpr float NPC_BALANCO_SACOLA = 5.f;         // graus que a sacola balanca andando
 	constexpr float NPC_TROCA_GESTO = 1.f;            // s do gesto de pousar/pegar no balcao
 	constexpr float NPC_TROCA_MEIO = 0.5f;            // s ate o item trocar de lugar (meio do gesto)
 	constexpr float NPC_VASO_ALTURA = 0.85f;          // altura do vaso / diametro (gerador: vaso comum 0,85)
@@ -825,7 +814,6 @@ void ACliente::AtualizarVisiveis()
 	Ver(EmbrulhoMaco, bMaco && EmbrulhoAtual == EEmbrulho::Papel);
 	Ver(GrupoBuque, PegaAtual == EPega::Buque);
 	Ver(GrupoVassoura, PegaAtual == EPega::Vassoura);
-	Ver(CaboVassoura, PegaAtual == EPega::Vassoura);
 	Ver(GrupoRegador, PegaAtual == EPega::Regador);
 	Ver(GrupoPostIt, PegaAtual == EPega::PostIt);
 	// A sacola de rua do corpo procedural (mao direita) sai quando a mao segura outra coisa.
@@ -1009,45 +997,15 @@ void ACliente::CriarBuque()
 
 void ACliente::CriarVassoura()
 {
-	// Cabeca (cerdas) e cabo separados, os dois presos na Raiz e postos a cada quadro em AtualizarVassoura: as cerdas
-	// ficam no chao e o cabo passa pelas palmas (mao esquerda perto da ponta, direita no meio do cabo).
-	if (GrupoVassoura || !M) return;
+	if (GrupoVassoura || !Tronco) return;
 	const float H = Altura;
-	const float Encaixe = VASS_ENCAIXE * H;
-	const float Cerdas = Encaixe - 0.025f * H;
-	GrupoVassoura = Pivo(Raiz, FVector::ZeroVector);
-	Peca(GrupoVassoura, NPC_CUBO, FVector(0.f, 0.f, Encaixe - 0.0125f * H), FVector(0.035f * H, 0.17f * H, 0.025f * H), M->Cor(TEXT("#2f7a3a"), 0.6f), FRotator::ZeroRotator, false);
-	Peca(GrupoVassoura, NPC_CUBO, FVector(0.f, 0.f, Cerdas * 0.5f), FVector(0.03f * H, 0.165f * H, Cerdas), M->Cor(TEXT("#e0c27a"), 0.95f), FRotator::ZeroRotator, false);
-	CaboVassoura = Pivo(Raiz, FVector::ZeroVector);
-	const float Cabo = VASS_CABO * H;
-	Peca(CaboVassoura, NPC_CILINDRO, FVector(0.f, 0.f, Cabo * 0.5f), FVector(0.016f * H, 0.016f * H, Cabo), M->Cor(TEXT("#b5835a"), 0.7f), FRotator::ZeroRotator, false);
+	const float Cabo = 0.74f * H;   // do punho ate o chao (inclinado 27 graus)
+	GrupoVassoura = Pivo(Tronco, FVector(0.16f * H, 0.03f * H, 0.06f * H));
+	GrupoVassoura->SetRelativeRotation(FRotator(27.f, 0.f, 0.f));
+	Peca(GrupoVassoura, NPC_CILINDRO, FVector(0.f, 0.f, -Cabo * 0.5f + 0.08f * H), FVector(0.016f * H, 0.016f * H, Cabo + 0.16f * H), M->Cor(TEXT("#b5835a"), 0.7f), FRotator::ZeroRotator, false);
+	Peca(GrupoVassoura, NPC_CUBO, FVector(0.f, 0.f, -Cabo + 0.01f * H), FVector(0.035f * H, 0.17f * H, 0.025f * H), M->Cor(TEXT("#2f7a3a"), 0.6f), FRotator(-27.f, 0.f, 0.f), false);
+	Peca(GrupoVassoura, NPC_CUBO, FVector(0.f, 0.f, -Cabo - 0.015f * H), FVector(0.03f * H, 0.165f * H, 0.035f * H), M->Cor(TEXT("#e0c27a"), 0.95f), FRotator(-27.f, 0.f, 0.f), false);
 	GrupoVassoura->SetVisibility(false, true);
-	CaboVassoura->SetVisibility(false, true);
-}
-
-void ACliente::AtualizarVassoura()
-{
-	// O cabo passa pela mao direita (mao de baixo) na direcao planejada pela animacao; com as duas maos no cabo
-	// (varrendo) a direcao e a da reta entre as duas palmas. A cabeca fica deitada no chao onde o cabo chega.
-	if (!GrupoVassoura || !CaboVassoura) return;
-	const FTransform T = GetActorTransform();
-	const FVector Cima(0.f, 0.f, 1.f);
-	FVector Eixo = T.TransformVectorNoScale(VassouraEixo).GetSafeNormal();
-	const FVector Baixo = PegaMundo(1, RAIO_PEGA_CABO);
-	if (VassouraDuas > 0.01f)
-	{
-		const FVector Duas = (PegaMundo(0, RAIO_PEGA_CABO) - Baixo).GetSafeNormal();
-		if (Duas.Z > 0.2) Eixo = FMath::Lerp(Eixo, Duas, static_cast<double>(FMath::Square(FMath::Clamp(VassouraDuas, 0.f, 1.f)))).GetSafeNormal();
-	}
-	if (Eixo.Z < NPC_VASS_EIXO_MIN) Eixo = (FVector(Eixo.X, Eixo.Y, 0.f).GetSafeNormal() * FMath::Sqrt(1.f - FMath::Square(NPC_VASS_EIXO_MIN)) + Cima * NPC_VASS_EIXO_MIN).GetSafeNormal();
-	const float Encaixe = VASS_ENCAIXE * Altura;
-	const double Chao = GetActorLocation().Z + Encaixe + VassouraLevanta;
-	const double Desce = FMath::Max(0.0, (Baixo.Z - Chao) / Eixo.Z);
-	const FVector Ponta = Baixo - Eixo * Desce;
-	FVector Largura(Eixo.X, Eixo.Y, 0.f);
-	Largura = Largura.SizeSquared() > 1e-4 ? Largura.GetSafeNormal() : T.GetRotation().GetRightVector();
-	GrupoVassoura->SetWorldLocationAndRotation(Ponta - Cima * Encaixe, FRotationMatrix::MakeFromYZ(Largura, Cima).Rotator());
-	CaboVassoura->SetWorldLocationAndRotation(Ponta, FRotationMatrix::MakeFromZ(Eixo).Rotator());
 }
 
 void ACliente::CriarRegador()
@@ -1129,23 +1087,11 @@ void ACliente::CriarPostIt()
 
 void ACliente::CriarCelular()
 {
-	if (GrupoCelular || Mao.Num() < 2 || !Mao[1]) return;
+	if (GrupoCelular || Mao.Num() < 2) return;
 	const float H = Altura;
-	UMaterialInterface* MCorpo = M->Cor(TEXT("#1c1c1c"), 0.3f);
-	UMaterialInterface* MTela = M->Emissivo(TEXT("#8fc9ff"), 1.5f);
-	if (MalhaPessoa && AnimMalha && AnimMalha->Rig.bPronto)
-	{
-		// Na palma da mao direita (pivo do osso: eixos do ator na pose neutra): costas do aparelho na palma, tela para
-		// onde a palma olha, comprido girado em relacao a mao (os dedos abracam a borda, o polegar fica na tela).
-		const FRigPessoa& Rig = AnimMalha->Rig;
-		const FVector Dedos = Rig.DedosNeutro[1], Palma = Rig.PalmaNeutra[1];
-		const FVector Comprido = FQuat(Palma, FMath::DegreesToRadians(NPC_CEL_GIRO)).RotateVector(Dedos);
-		GrupoCelular = Pivo(Mao[1], Dedos * Rig.DistPalma + Palma * (0.004f * H + 0.8f) + Comprido * NPC_CEL_AVANCO);
-		GrupoCelular->SetRelativeRotation(FRotationMatrix::MakeFromZY(Comprido, -Palma).Rotator());
-	}
-	else GrupoCelular = Pivo(Mao[1], FVector(0.004f * H, 0.f, -0.075f * H));
-	Peca(GrupoCelular, NPC_CUBO, FVector::ZeroVector, FVector(0.04f * H, 0.008f * H, 0.085f * H), MCorpo, FRotator::ZeroRotator, false);
-	Peca(GrupoCelular, NPC_CUBO, FVector(0.f, -0.0045f * H, 0.f), FVector(0.034f * H, 0.001f * H, 0.074f * H), MTela, FRotator::ZeroRotator, false);
+	GrupoCelular = Pivo(Mao[1], FVector(0.004f * H, 0.f, -0.075f * H));
+	Peca(GrupoCelular, NPC_CUBO, FVector::ZeroVector, FVector(0.04f * H, 0.008f * H, 0.085f * H), M->Cor(TEXT("#1c1c1c"), 0.3f), FRotator::ZeroRotator, false);
+	Peca(GrupoCelular, NPC_CUBO, FVector(0.f, -0.0045f * H, 0.f), FVector(0.034f * H, 0.001f * H, 0.074f * H), M->Emissivo(TEXT("#8fc9ff"), 1.5f), FRotator::ZeroRotator, false);
 	GrupoCelular->SetVisibility(false, true);
 }
 
@@ -1310,55 +1256,10 @@ void ACliente::PegarDoBalcao()
 
 FVector ACliente::PalmaMundo(int32 K) const
 {
-	// Pessoa realista: a palma que o motor acabou de posicionar (mesma pose que vai para os ossos, sem atraso).
-	if (MalhaPessoa && AnimMalha && AnimMalha->Motor.bPalmaPronta && (K == 0 || K == 1))
-		return GetActorTransform().TransformPosition(AnimMalha->Motor.Palma[K]);
 	// Pivo do pulso (preso ao osso da mao na malha realista, ou o pivo Mao do corpo procedural): o eixo -Z dele aponta
 	// para os dedos na pose neutra e gira junto com a mao, entao o centro da palma acompanha a animacao.
 	if (Mao.IsValidIndex(K) && Mao[K]) return Mao[K]->GetComponentTransform().TransformPosition(FVector(0.f, 0.f, -NPC_PALMA * Altura));
 	return GetActorLocation() + GetActorRotation().RotateVector(FVector(30.f, K == 0 ? -12.f : 12.f, 0.58f * Altura));
-}
-
-FVector ACliente::PegaMundo(int32 K, float Raio) const
-{
-	if (MalhaPessoa && AnimMalha && AnimMalha->Motor.bPalmaPronta && (K == 0 || K == 1))
-	{
-		const FMotorPessoa& Mo = AnimMalha->Motor;
-		return GetActorTransform().TransformPosition(Mo.Palma[K] + Mo.NormalPalma(AnimMalha->Rig, K) * Raio);
-	}
-	return PalmaMundo(K);
-}
-
-FRotator ACliente::Pendulo(int32 K, const FVector& MaoMundo, float Comprimento, float Dt)
-{
-	// Pendulo amortecido preso na mao: a mao acelera para um lado, o que esta pendurado fica para tras e balanca.
-	// Pitch: frente/tras; Roll: lados (referencial do ator). Sem Dt (primeiro quadro) so guarda a mao.
-	if (!bPendIni[K] || Dt <= 0.f || Dt > 0.2f)
-	{
-		bPendIni[K] = true;
-		PendMao[K] = MaoMundo;
-		PendVelMao[K] = FVector::ZeroVector;
-		return FRotator(FMath::RadiansToDegrees(PendP[K]), GetActorRotation().Yaw, FMath::RadiansToDegrees(PendR[K]));
-	}
-	const FVector VelMao = (MaoMundo - PendMao[K]) / Dt;
-	const FVector Acel = GetActorTransform().InverseTransformVectorNoScale((VelMao - PendVelMao[K]) / Dt);
-	PendMao[K] = MaoMundo;
-	PendVelMao[K] = VelMao;
-	const float W0 = FMath::Sqrt(NPC_GRAVIDADE / FMath::Max(5.f, Comprimento));
-	const float Amort = 2.f * NPC_PENDULO_AMORT * W0;
-	const float AX = FMath::Clamp(static_cast<float>(Acel.X), -NPC_PENDULO_ACEL, NPC_PENDULO_ACEL);
-	const float AY = FMath::Clamp(static_cast<float>(Acel.Y), -NPC_PENDULO_ACEL, NPC_PENDULO_ACEL);
-	// Semi-implicito em passos de ate 1/60 s (estavel).
-	const int32 Passos = FMath::Clamp(FMath::CeilToInt(Dt * 60.f), 1, 6);
-	const float H = Dt / static_cast<float>(Passos);
-	for (int32 i = 0; i < Passos; i++)
-	{
-		PendVP[K] += (-W0 * W0 * FMath::Sin(PendP[K]) - Amort * PendVP[K] - AX / Comprimento) * H;
-		PendVR[K] += (-W0 * W0 * FMath::Sin(PendR[K]) - Amort * PendVR[K] + AY / Comprimento) * H;
-		PendP[K] = FMath::Clamp(PendP[K] + PendVP[K] * H, -0.6f, 0.6f);
-		PendR[K] = FMath::Clamp(PendR[K] + PendVR[K] * H, -0.5f, 0.5f);
-	}
-	return FRotator(FMath::RadiansToDegrees(PendP[K]), GetActorRotation().Yaw, FMath::RadiansToDegrees(PendR[K]));
 }
 
 void ACliente::AtualizarCarga(float Dt)
@@ -1374,16 +1275,11 @@ void ACliente::AtualizarCarga(float Dt)
 		}
 	}
 	const float Yaw = static_cast<float>(GetActorRotation().Yaw);
-	// Acessorio comprado junto: na mao esquerda (pela alca/borda), balancando como pendulo.
+	// Acessorio comprado junto: na mao esquerda, balancando com o passo (contra a sacola da direita).
 	if (GrupoAcessorio && bAcessorio)
 	{
-		const FVector Alca = PegaMundo(0, RAIO_PEGA_ALCA);
-		GrupoAcessorio->SetWorldLocationAndRotation(Alca, Pendulo(0, Alca, NPC_PENDULO_ACESSORIO, Dt));
-	}
-	if (PegaAtual == EPega::Vassoura)
-	{
-		AtualizarVassoura();
-		return;
+		const float RitmoAc = FMath::Clamp(VelAnim / 100.f, 0.f, 1.f);
+		GrupoAcessorio->SetWorldLocationAndRotation(PalmaMundo(0), FRotator(NPC_BALANCO_SACOLA * RitmoAc * FMath::Sin(Fase + UE_PI), Yaw, 0.f));
 	}
 	if (PegaAtual != EPega::Vaso && PegaAtual != EPega::Maco && PegaAtual != EPega::Buque && PegaAtual != EPega::Regador) return;
 	const FVector Cima(0.f, 0.f, 1.f);
@@ -1421,9 +1317,10 @@ void ACliente::AtualizarCarga(float Dt)
 		if (!NaMao) break;
 		if (EmbrulhoAtual == EEmbrulho::Sacola && GrupoSacola)
 		{
-			// Sacola pendurada pelas alcas na mao direita (pendulo pela aceleracao da mao); o vaso em pe no fundo dela.
-			const FVector Alcas = PegaMundo(1, RAIO_PEGA_ALCA);
-			const FRotator GiroSacola = Pendulo(1, Alcas, -FundoSacola * 0.6f, Dt);
+			// Sacola pendurada pelas alcas na mao direita, balancando com o passo; o vaso vai em pe no fundo dela.
+			const float Ritmo = FMath::Clamp(VelAnim / 100.f, 0.f, 1.f);
+			const FRotator GiroSacola(NPC_BALANCO_SACOLA * Ritmo * FMath::Sin(Fase), Yaw, 0.f);
+			const FVector Alcas = PalmaMundo(1);
 			GrupoSacola->SetWorldLocationAndRotation(Alcas, GiroSacola);
 			NaMao->SetWorldLocationAndRotation(Alcas + GiroSacola.RotateVector(FVector(0.f, 0.f, FundoSacola + NPC_SACOLA_PAREDE - BaseVaso)), GiroSacola);
 		}
@@ -1436,13 +1333,13 @@ void ACliente::AtualizarCarga(float Dt)
 		break;
 	case EPega::Maco:
 		// Uma mao no punho do maco, flores para cima e um pouco para a frente.
-		if (GrupoMaco) GrupoMaco->SetWorldLocationAndRotation(PegaMundo(1, RAIO_PEGA_HASTES), FRotator(NPC_INCLINA_MAO, Yaw, 0.f));
+		if (GrupoMaco) GrupoMaco->SetWorldLocationAndRotation(PalmaMundo(1), FRotator(NPC_INCLINA_MAO, Yaw, 0.f));
 		break;
 	case EPega::Buque:
 		if (GrupoBuque)
 		{
 			const FRotator GiroBuque(NPC_INCLINA_MAO, Yaw, 0.f);
-			GrupoBuque->SetWorldLocationAndRotation(PegaMundo(1, RAIO_PEGA_HASTES) + GiroBuque.RotateVector(FVector(0.f, 0.f, NPC_BUQUE_PEGA * Altura)), GiroBuque);
+			GrupoBuque->SetWorldLocationAndRotation(PalmaMundo(1) + GiroBuque.RotateVector(FVector(0.f, 0.f, NPC_BUQUE_PEGA * Altura)), GiroBuque);
 		}
 		break;
 	case EPega::Regador:
@@ -1450,7 +1347,7 @@ void ACliente::AtualizarCarga(float Dt)
 		{
 			// Pela alca: a mao fica no alto do arco; regando, o regador gira em volta da mao e o bico desce.
 			const FRotator GiroRegador(GestoAtual == EGesto::Regar ? -32.f * PesoGestoAtual : 0.f, Yaw, 0.f);
-			GrupoRegador->SetWorldLocationAndRotation(PegaMundo(1, RAIO_PEGA_ALCA) - GiroRegador.RotateVector(FVector(0.f, 0.f, NPC_REGADOR_ALCA)), GiroRegador);
+			GrupoRegador->SetWorldLocationAndRotation(PalmaMundo(1) - GiroRegador.RotateVector(FVector(0.f, 0.f, NPC_REGADOR_ALCA)), GiroRegador);
 		}
 		break;
 	default:
@@ -1592,53 +1489,6 @@ void ACliente::OlharCabeca(const FVector& Alvo, float Segundos)
 {
 	AlvoCabeca = Alvo;
 	TempoCabeca = Segundos;
-}
-
-void ACliente::EscolherEspiada()
-{
-	// Gente de verdade olha para frente, para os produtos (abaixo da linha dos olhos) e para quem esta perto (mais
-	// quem vem na direcao dela). O indeciso olha mais em volta.
-	bEspiadaPonto = false;
-	EspiadaYaw = 0.f;
-	EspiadaPitch = 0.f;
-	ProxEspiada = FMath::FRandRange(NPC_ESPIADA_MIN, NPC_ESPIADA_MAX) * (Personalidade == EPersonalidade::Indeciso ? 0.7f : 1.f);
-	const float Sorte = FMath::FRand();
-	if (Sorte < NPC_ESPIADA_FRENTE) return;
-	const FVector Eu = GetActorLocation();
-	const FVector Frente = GetActorForwardVector();
-	if (Sorte < NPC_ESPIADA_FRENTE + NPC_ESPIADA_PESSOA)
-	{
-		// Alguem perto e na frente (nao vira a cabeca para tras); o jogador conta.
-		FVector Melhor = FVector::ZeroVector;
-		float MelhorNota = 0.f;
-		auto Considerar = [&](const FVector& PontoCabeca, const FVector& VelOutro)
-		{
-			const FVector D = PontoCabeca - Eu;
-			const float Dist = static_cast<float>(D.Size2D());
-			if (Dist < 30.f || Dist > NPC_ESPIADA_ALCANCE) return;
-			const float Na = static_cast<float>(FVector::DotProduct(D.GetSafeNormal2D(), Frente));
-			if (Na < -0.2f) return;
-			const float Vindo = FVector::DotProduct(VelOutro.GetSafeNormal2D(), -D.GetSafeNormal2D()) > 0.5f ? 1.5f : 1.f;
-			const float Nota = (1.f - Dist / NPC_ESPIADA_ALCANCE) * (0.6f + Na) * Vindo * FMath::FRandRange(0.6f, 1.f);
-			if (Nota > MelhorNota)
-			{
-				MelhorNota = Nota;
-				Melhor = PontoCabeca;
-			}
-		};
-		for (const ACliente* Outro : NPCD_Pessoas)
-			if (Outro && Outro != this) Considerar(Outro->GetActorLocation() + FVector(0.f, 0.f, 0.92f * Outro->Altura), Outro->Velocidade());
-		if (const APlayerCameraManager* Cam = UGameplayStatics::GetPlayerCameraManager(this, 0)) Considerar(Cam->GetCameraLocation(), FVector::ZeroVector);
-		if (MelhorNota > 0.f)
-		{
-			EspiadaPonto = Melhor;
-			bEspiadaPonto = true;
-			return;
-		}
-	}
-	// Um ponto qualquer: prateleiras, vitrines, o chao da loja.
-	EspiadaYaw = FMath::FRandRange(-40.f, 40.f);
-	EspiadaPitch = FMath::FRandRange(-20.f, 4.f);
 }
 
 float ACliente::AlturaPerna(float Quadril, float Dobra) const
@@ -1929,8 +1779,7 @@ void ACliente::Andar(float Dt)
 			// Vira para onde anda de verdade (parado esperando: para onde vai).
 			const float VelPasso = static_cast<float>(Mov.Size()) / Dt;
 			const float YawMov = VelPasso > 2.f * NPCD_VEL_PARADO ? static_cast<float>(Mov.Rotation().Yaw) : YawAlvo;
-			const float GiroMax = FMath::Min(NPC_GIRO_ANDANDO, 20.f + NPC_GIRO_FREIO * FMath::Abs(FMath::FindDeltaAngleDegrees(YawAgora, YawMov)));
-			SetActorRotation(FRotator(0.f, FMath::FixedTurn(YawAgora, YawMov, GiroMax * Dt), 0.f));
+			SetActorRotation(FRotator(0.f, FMath::FixedTurn(YawAgora, YawMov, NPC_GIRO_ANDANDO * Dt), 0.f));
 			// Chegou no ponto: o ultimo exato; os do meio, perto basta quando ha gente em volta (senao rodearia).
 			const float Dist1 = static_cast<float>(FVector::Dist2D(P0 + Mov, Alvo));
 			if (Dist1 < 3.f || (!bUltimo && Lotacao > 0.f && Dist1 < NPCD_ACEITE_MEIO))
@@ -1954,9 +1803,7 @@ void ACliente::Andar(float Dt)
 		LotacaoUltima = 0.f;
 		if (bGirar)
 		{
-			const float YawAgora = static_cast<float>(GetActorRotation().Yaw);
-			const float GiroMax = FMath::Min(NPC_GIRO_PARADO, 15.f + NPC_GIRO_FREIO * FMath::Abs(FMath::FindDeltaAngleDegrees(YawAgora, GiroAlvo)));
-			const float Yaw = FMath::FixedTurn(YawAgora, GiroAlvo, GiroMax * Dt);
+			const float Yaw = FMath::FixedTurn(static_cast<float>(GetActorRotation().Yaw), GiroAlvo, NPC_GIRO_PARADO * Dt);
 			SetActorRotation(FRotator(0.f, Yaw, 0.f));
 			if (FMath::Abs(FMath::FindDeltaAngleDegrees(Yaw, GiroAlvo)) < 1.f) bGirar = false;
 		}
@@ -2009,35 +1856,12 @@ void ACliente::Tick(float Dt)
 	AtualizarBalao();
 }
 
-float ACliente::AvancarGesto(float Dt)
-{
-	if (GestoAtual == EGesto::Nenhum) return 0.f;
-	GestoT += Dt;
-	if (GestoT >= GestoDur)
-	{
-		if (GestoAtual == EGesto::Celular && GrupoCelular) GrupoCelular->SetVisibility(false, true);
-		GestoAtual = EGesto::Nenhum;
-		return 0.f;
-	}
-	// Entra em 0,2 s e sai em 0,25 s com curva suave (sem quina na velocidade).
-	return FMath::SmoothStep(0.f, 1.f, FMath::Clamp(FMath::Min(GestoT / 0.2f, (GestoDur - GestoT) / 0.25f), 0.f, 1.f));
-}
-
 void ACliente::Animar(float Dt)
 {
-	// Pessoa realista: motor de movimento proprio (ClienteMalha.cpp). Abaixo, o corpo procedural (sem assets).
-	const bool bMalha = MalhaPessoa && AnimMalha && AnimMalha->Rig.bPronto;
-	if (MalhaPessoa && !bMalha) return;
-	if (!bMalha && (!Pelve || !Tronco || Coxa.Num() < 2 || Ombro.Num() < 2)) return;
-	const float PesoG = AvancarGesto(Dt);
-	const EPega Pose = PegaPose();
-	PesoPega = FMath::FInterpTo(PesoPega, (Pose == EPega::Nada && !bAcessorio) ? 0.f : 1.f, Dt, 6.f);
-	PesoGestoAtual = PesoG;
-	if (bMalha)
-	{
-		AnimarMalha(Dt, PesoG);
-		return;
-	}
+	// Com a malha realista a pose vai para a AnimPessoa (mesmos angulos, aplicados nos ossos).
+	FPosePessoa* PM = (MalhaPessoa && AnimMalha && AnimMalha->Rig.bPronto) ? &AnimMalha->Pose : nullptr;
+	if (MalhaPessoa && !PM) return;
+	if (!PM && (!Pelve || !Tronco || Coxa.Num() < 2 || Ombro.Num() < 2)) return;
 	const float Volta = 2.f * UE_PI;
 	const float VRef = FMath::Max(40.f, VelocidadeAndar * FatorAndar * 0.75f);
 	// Peso da marcha pela velocidade REAL (parado esperando a vez fica em idle, nada desliza).
@@ -2045,6 +1869,22 @@ void ACliente::Animar(float Dt)
 	if (bGirar) W = FMath::Max(W, 0.35f);
 	const float T = Fase / Volta;
 	const float Amp = Passada * FMath::Lerp(0.6f, 1.f, FatorAndar);
+
+	// ---- gesto atual (entra e sai suave) ----
+	float PesoG = 0.f;
+	if (GestoAtual != EGesto::Nenhum)
+	{
+		GestoT += Dt;
+		if (GestoT >= GestoDur)
+		{
+			if (GestoAtual == EGesto::Celular && GrupoCelular) GrupoCelular->SetVisibility(false, true);
+			GestoAtual = EGesto::Nenhum;
+		}
+		else PesoG = FMath::Clamp(FMath::Min(GestoT / 0.2f, (GestoDur - GestoT) / 0.25f), 0.f, 1.f);
+	}
+	const EPega Pose = PegaPose();
+	PesoPega = FMath::FInterpTo(PesoPega, (Pose == EPega::Nada && !bAcessorio) ? 0.f : 1.f, Dt, 6.f);
+	PesoGestoAtual = PesoG;
 
 	// ---- troca de perna de apoio parado (contrapposto) ----
 	ApoioTroca -= Dt;
@@ -2081,6 +1921,18 @@ void ACliente::Animar(float Dt)
 	const float PelveRoll = -2.5f * W * FMath::Sin(Volta * T) - 2.f * (1.f - W) * ApoioAtual;
 	const float Lateral = -2.f * W * FMath::Sin(Volta * T) - 1.5f * (1.f - W) * ApoioAtual;
 	const float Salto = Pulo > 0.f ? FMath::Abs(FMath::Sin(Tempo * 9.f)) * 5.f * FMath::Min(1.f, Pulo * 2.f) : 0.f;
+	if (PM)
+	{
+		PM->PelveDesl = FVector(0.f, Lateral, Salto + AltPelve - AnimMalha->Rig.AltQuadril);
+		PM->Osso[static_cast<int32>(EOssoPessoa::Pelve)] = FRotator(0.f, PelveYaw, -PelveRoll);
+		for (int32 k = 0; k < 2; k++)
+		{
+			PM->Osso[static_cast<int32>(EOssoPessoa::CoxaE) + k] = FRotator(Qd[k], 0.f, 0.f);
+			PM->Osso[static_cast<int32>(EOssoPessoa::CanelaE) + k] = FRotator(Jo[k], 0.f, 0.f);
+			PM->Osso[static_cast<int32>(EOssoPessoa::PeE) + k] = FRotator(FMath::Clamp(Tz[k], -35.f, 50.f), 0.f, 0.f);
+		}
+	}
+	else
 	{
 		Corpo->SetRelativeLocation(FVector(0.f, Lateral, Salto));
 		Pelve->SetRelativeLocationAndRotation(FVector(0.f, 0.f, AltPelve), FRotator(0.f, PelveYaw, -PelveRoll));   // PelveRoll: positivo levanta o lado +Y
@@ -2242,13 +2094,33 @@ void ACliente::Animar(float Dt)
 		CabR *= PesoG;
 		OmbroSobe *= PesoG;
 	}
-	Tronco->SetRelativeRotation(FRotator(TroncoP, TroncoY, 0.6f * PelveRoll));   // compensa metade da inclinacao da pelve
+	if (PM)
+	{
+		// Tronco dividido entre as tres vertebras; respiracao: o peito sobe um pouco.
+		const float Fole = FMath::Sin(2.f * UE_PI * Tempo / NPC_RESPIRA);
+		const FRotator Terco(TroncoP / 3.f, TroncoY / 3.f, 0.2f * PelveRoll);
+		PM->Osso[static_cast<int32>(EOssoPessoa::Coluna1)] = Terco;
+		PM->Osso[static_cast<int32>(EOssoPessoa::Coluna2)] = Terco;
+		PM->Osso[static_cast<int32>(EOssoPessoa::Coluna3)] = Terco + FRotator(0.6f * Fole, 0.f, 0.f);
+		for (int32 k = 0; k < 2; k++)
+		{
+			const float S = k == 0 ? 1.f : -1.f;   // roll que levanta a ponta da clavicula de cada lado
+			const float Sobe = OmbroSobe + 0.3f * Fole;
+			PM->Osso[static_cast<int32>(EOssoPessoa::ClaviculaE) + k] = FRotator(0.f, 0.f, S * Sobe * 3.8f);
+			PM->Osso[static_cast<int32>(EOssoPessoa::BracoE) + k] = FRotator(B.P[k], B.Y[k], -B.R[k]);
+			PM->Osso[static_cast<int32>(EOssoPessoa::AntebracoE) + k] = FRotator(FMath::Clamp(B.C[k], 0.f, 145.f), 0.f, 0.f);
+			PM->Osso[static_cast<int32>(EOssoPessoa::MaoE) + k] = FRotator(B.Pu[k], 0.f, 0.f);
+			PM->Dedos[k] = 0.2f + 0.7f * PesoPega;
+		}
+	}
+	else
+		Tronco->SetRelativeRotation(FRotator(TroncoP, TroncoY, 0.6f * PelveRoll));   // compensa metade da inclinacao da pelve
 	if (Torso)
 	{
 		const float Fole = FMath::Sin(2.f * UE_PI * Tempo / NPC_RESPIRA);
 		Torso->SetRelativeScale3D(FVector(1.f + 0.014f * Fole, 1.f + 0.006f * Fole, 1.f));
 	}
-	for (int32 k = 0; k < 2; k++)
+	for (int32 k = 0; k < 2 && !PM; k++)
 	{
 		const float S = k == 0 ? -1.f : 1.f;
 		Ombro[k]->SetRelativeLocationAndRotation(FVector(0.f, S * LarguraOmbro, AltOmbro + OmbroSobe + 0.3f * FMath::Sin(2.f * UE_PI * Tempo / NPC_RESPIRA)),
@@ -2256,10 +2128,12 @@ void ACliente::Animar(float Dt)
 		if (Cotovelo[k]) Cotovelo[k]->SetRelativeRotation(FRotator(FMath::Clamp(B.C[k], 0.f, 145.f), 0.f, 0.f));
 		if (Mao[k]) Mao[k]->SetRelativeRotation(FRotator(B.Pu[k], 0.f, 0.f));
 	}
-	// Vassoura do corpo procedural: cabo mais ou menos em pe na mao direita (AtualizarCarga poe pelas palmas).
-	VassouraEixo = FVector(-0.25f, -0.2f, 1.f).GetSafeNormal();
-	VassouraDuas = GestoAtual == EGesto::Varrer ? PesoG : 0.f;
-	VassouraLevanta = W > 0.3f ? 6.f : 0.f;
+	// Ferramentas que se mexem com o gesto.
+	if (GrupoVassoura && PegaAtual == EPega::Vassoura)
+	{
+		const float Varre = GestoAtual == EGesto::Varrer ? PesoG : 0.f;
+		GrupoVassoura->SetRelativeRotation(FRotator(27.f + 4.f * Varre * FMath::Sin(Tempo * 10.f), 20.f * Varre * FMath::Sin(Tempo * 5.f), 0.f));
+	}
 	if (Pendurado) Pendurado->SetWorldRotation(FRotator(0.f, GetActorRotation().Yaw, 0.f));
 
 	// ---- cabeca: alvo, espiadas e estabilizacao do olhar ----
@@ -2288,6 +2162,12 @@ void ACliente::Animar(float Dt)
 	const float Estabiliza = -(PelveYaw + TroncoY);
 	const float YawTotal = CabecaYaw + Estabiliza + CabY;
 	const float PitchTotal = CabecaPitch + CabP + Curvatura * 0.8f + Agacha * 0.3f;
+	if (PM)
+	{
+		PM->Osso[static_cast<int32>(EOssoPessoa::Pescoco)] = FRotator(PitchTotal * 0.3f, YawTotal * 0.35f, 0.f);
+		PM->Osso[static_cast<int32>(EOssoPessoa::Cabeca)] = FRotator(PitchTotal * 0.7f, YawTotal * 0.65f, CabR);
+		return;
+	}
 	if (Pescoco) Pescoco->SetRelativeRotation(FRotator(PitchTotal * 0.3f, YawTotal * 0.35f, 0.f));
 	if (Cabeca) Cabeca->SetRelativeRotation(FRotator(PitchTotal * 0.7f, YawTotal * 0.65f, CabR));
 }

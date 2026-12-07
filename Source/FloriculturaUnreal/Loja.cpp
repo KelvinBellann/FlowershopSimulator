@@ -21,7 +21,6 @@
 #include "Components/TextRenderComponent.h"
 #include "Components/AudioComponent.h"
 #include "Engine/StaticMesh.h"
-#include "EncaixePlanta.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
@@ -49,8 +48,6 @@ namespace
 	constexpr int32 LOJA_DEGRAUS = 3, LOJA_VASOS_DEGRAU = 4;
 	constexpr float LOJA_DEGRAU_ALT0 = 0.4f, LOJA_DEGRAU_PASSO = 0.3f, LOJA_DEGRAU_FUNDO = 0.34f;
 	constexpr float LOJA_VITRINE_LARG = 2.4f, LOJA_VASO_PASSO = 0.55f, LOJA_VASO_INI = -0.8f;
-	constexpr float LOJA_VITRINE_ESCALA_MIN = 0.7f;   // vaso da vitrine nunca encolhe mais que isso para caber no degrau
-	constexpr float LOJA_VITRINE_LONGE = 10.f;        // m: meia medida das caixas de encaixe "sem fim" (obstaculos)
 	constexpr float LOJA_FRENTE_CLIENTE = 115.f;             // cm: o cliente para na frente da linha central da vitrine
 
 	// ---------- balcao do caixa, fila e atendente ----------
@@ -145,32 +142,6 @@ namespace
 
 	FVector LojaU(float X, float Y, float Z) { return AMundoFlor::U(X, Y, Z); }
 	FVector LojaUT(float SX, float SY, float SZ) { return AMundoFlor::UT(SX, SY, SZ); }
-
-	/**
-	 * Caixa de encaixe de planta (EncaixePlanta) em metros da Unity, alinhada aos eixos: centro (x, z), meias medidas
-	 * em x e z, espessura da parede e altura da borda. bApoio: e o tampo onde o vaso apoia (em YBorda: nada desce por
-	 * dentro dele); sem apoio e um obstaculo (parede, espelho de degrau).
-	 */
-	FEncaixeRecipiente LojaEncaixe(float CX, float CZ, float MeioX, float MeioZ, float Parede, float YBorda, bool bApoio)
-	{
-		FEncaixeRecipiente R;
-		R.Centro = LojaU(CX, 0.f, CZ);
-		R.MeioX = MeioZ * 100.f;   // X da Unreal = z da Unity
-		R.MeioY = MeioX * 100.f;
-		R.Parede = Parede * 100.f;
-		R.ZBorda = YBorda * 100.f;
-		R.ZTerra = R.ZTerraMax = bApoio ? YBorda * 100.f : -1.e6f;
-		R.ZChao = 0.f;
-		R.bEnterrado = false;
-		return R;
-	}
-
-	/** Posicao (metros da Unity) no sistema da caixa de encaixe (cm). */
-	FVector2D LojaNoEncaixe(const FEncaixeRecipiente& R, float X, float Z)
-	{
-		const FVector P = LojaU(X, 0.f, Z);
-		return FVector2D(P.X - R.Centro.X, P.Y - R.Centro.Y);
-	}
 	FVector LojaChao(const FVector2f& P) { return AMundoFlor::U(P.X, LOJA_CHAO_Y, P.Y); }
 	/** Direcao (cm da Unreal) de um angulo no plano horizontal da Unity, medido de +x para +z. */
 	FVector LojaDirXZ(float X, float Z) { return FVector(Z, X, 0.f); }
@@ -927,15 +898,10 @@ void ALojaFlor::Vitrines()
 	UMaterialInterface* Etiqueta = Tinta(TEXT("#fffdf5"), 0.8f);
 	UMaterialInterface* Placa = Tinta(TEXT("#efdcbc"), 0.8f);
 	UMaterialInterface* Corda = Tinta(TEXT("#e9dcc3"), 0.95f);
-	// Por degrau, como na floricultura: as altas e largas no de cima (atras dele nao ha espelho de degrau), as baixas na
-	// frente. Cada lugar ainda ganha a escala que cabe sem as folhas entrarem no degrau de tras (EncaixePlanta).
-	const TCHAR* TiposDegrau[LOJA_DEGRAUS][LOJA_VASOS_DEGRAU] = {
-		{ TEXT("violeta"), TEXT("suculenta"), TEXT("kalanchoe"), TEXT("begonia") },
-		{ TEXT("kalanchoe"), TEXT("crisantemo"), TEXT("begonia"), TEXT("violeta") },
-		{ TEXT("orquidea"), TEXT("anturio"), TEXT("samambaia_media"), TEXT("crisantemo") },
-	};
+	const TCHAR* TiposVitrine[] = { TEXT("orquidea"), TEXT("kalanchoe"), TEXT("crisantemo"), TEXT("violeta"), TEXT("anturio"), TEXT("begonia"), TEXT("samambaia_media"), TEXT("suculenta") };
 	const FString DicaVitrine = TEXT("Vitrine de plantas");
 	FRandomStream R(7);
+	int32 k = 0;
 	int32 NumVit = 0;
 	for (const FLojaVitrine& V : Vits)
 	{
@@ -968,38 +934,11 @@ void ALojaFlor::Vitrines()
 				const FVector2f SL = Medida(0.04f, LOJA_DEGRAU_FUNDO);
 				M->Caixa(CL.X, (Alt + 0.06f) / 2.f, CL.Y, SL.X, Alt + 0.06f, SL.Y, Lateral, DicaVitrine);
 			}
-			// Encaixe: tampo do degrau (apoio), laterais e os espelhos dos degraus de tras (obstaculos).
-			const FEncaixeRecipiente Apoio = LojaEncaixe(C.X, C.Y, S.X / 2.f, S.Y / 2.f, 0.01f, Alt + 0.02f, true);
-			TArray<FEncaixeRecipiente> Obstaculos;
-			const FVector2f ML = Medida(LOJA_VITRINE_LARG / 2.f, LOJA_VITRINE_LONGE);
-			Obstaculos.Add(LojaEncaixe(C.X, C.Y, ML.X, ML.Y, 0.04f, Alt + 0.06f, false));
-			for (int32 dd = d + 1; dd < LOJA_DEGRAUS; dd++)
-			{
-				// Face da frente do degrau dd; a caixa fica toda na frente dela (o espelho e a parede de tras).
-				const FVector2f CE = Pt(0.f, LOJA_DEGRAU_PASSO * (1 - dd) + LOJA_DEGRAU_FUNDO / 2.f + LOJA_VITRINE_LONGE);
-				const FVector2f ME = Medida(LOJA_VITRINE_LONGE, LOJA_VITRINE_LONGE);
-				Obstaculos.Add(LojaEncaixe(CE.X, CE.Y, ME.X, ME.Y, LOJA_DEGRAU_FUNDO, LOJA_DEGRAU_ALT0 + dd * LOJA_DEGRAU_PASSO + 0.02f, false));
-			}
 			for (int32 i = 0; i < LOJA_VASOS_DEGRAU; i++)
 			{
 				const float Lat = LOJA_VASO_INI + i * LOJA_VASO_PASSO;
 				const FVector2f P = Pt(Lat, Prof);
-				const FString Especie = TiposDegrau[d][(i + NumVit) % LOJA_VASOS_DEGRAU];
-				float Giro = R.FRandRange(0.f, 360.f);
-				// Escala do lugar: a que cabe (as duas variantes da malha), nunca menor que LOJA_VITRINE_ESCALA_MIN.
-				float Escala = 1.f;
-				for (const TCHAR* Variante : { TEXT("_a"), TEXT("_b") })
-				{
-					if (!M->MalhaPlanta(Especie + Variante)) continue;
-					FEncaixeResultado Fit;
-					EncaixePlanta::Ajustar(Apoio, Especie + Variante, LojaNoEncaixe(Apoio, P.X, P.Y), Giro, 1.f, LOJA_VITRINE_ESCALA_MIN, Fit, &Obstaculos);
-					if (Fit.Escala * Fit.Achatar < Escala)
-					{
-						Escala = Fit.Escala * Fit.Achatar;
-						Giro = static_cast<float>(Fit.Xf.Rotator().Yaw);
-					}
-				}
-				M->Plantar(Especie, LojaU(P.X, Alt + 0.02f, P.Y), Giro, Escala, Mod);
+				M->Plantar(TiposVitrine[k++ % 8], LojaU(P.X, Alt + 0.02f, P.Y), R.FRandRange(0.f, 360.f), 1.f, Mod);
 				const FVector2f PosEtiqueta = Pt(Lat, Prof + LOJA_DEGRAU_FUNDO / 2.f + 0.014f);
 				const FVector2f SE = Medida(0.07f, 0.004f);
 				Cubo(PosEtiqueta.X, Alt - 0.035f, PosEtiqueta.Y, SE.X, 0.045f, SE.Y, Etiqueta, false);
@@ -1660,23 +1599,12 @@ void ALojaFlor::Decoracao()
 			const float Y = 0.45f + s * 0.45f;
 			M->Caixa(XW0 + Fundos[s] / 2.f, Y, ZC, Fundos[s], 0.03f, Comp, MadeiraTopo, TEXT("Estante de folhagens"));
 		}
-		// Vasos encaixados (EncaixePlanta): nada entra na parede, no tampo (o que cai, cai pela beira) nem na prateleira
-		// de cima. A jiboia (pendente, caia por dentro da tabua) deu lugar a um filodendro.
-		struct FLojaFolhagem { const TCHAR* Especie; float DX; int32 Prat; float DZ; float Escala; int32 Semente; };
-		const FLojaFolhagem Folhagens[] = {
-			{ TEXT("hortensia"), 0.23f, 0, -0.4f, 0.9f, 71 }, { TEXT("maranta"), 0.23f, 0, 0.4f, 1.f, 72 },
-			{ TEXT("filodendro"), 0.18f, 1, -0.35f, 0.6f, 73 }, { TEXT("bromelia"), 0.18f, 1, 0.4f, 0.9f, 74 },
-			{ TEXT("peperomia"), 0.14f, 2, -0.35f, 1.f, 75 }, { TEXT("samambaia_mini"), 0.14f, 2, 0.35f, 0.6f, 76 },
-		};
-		TArray<FEncaixeRecipiente> Parede;
-		Parede.Add(LojaEncaixe(XW0 + LOJA_VITRINE_LONGE, ZC, LOJA_VITRINE_LONGE, LOJA_VITRINE_LONGE, 2.f * LOJA_MEIA_PAREDE, LOJA_ALTURA, false));
-		for (const FLojaFolhagem& F : Folhagens)
-		{
-			const float Y = 0.45f + F.Prat * 0.45f + 0.015f;   // tampo da prateleira
-			FEncaixeRecipiente Tampo = LojaEncaixe(XW0 + Fundos[F.Prat] / 2.f, ZC, Fundos[F.Prat] / 2.f, Comp / 2.f, 0.01f, Y, true);
-			if (F.Prat < 2) Tampo.ZTeto = (Y + 0.45f - 0.03f) * 100.f - 1.f;   // embaixo da prateleira de cima
-			EncaixePlanta::Plantar(M, Tampo, F.Especie, LojaNoEncaixe(Tampo, XW0 + F.DX, ZC + F.DZ), 0.f, F.Escala, F.Semente, 0.4f, nullptr, &Parede);
-		}
+		M->Enfeitar(TEXT("hortensia"), LojaU(XW0 + 0.23f, 0.465f, ZC - 0.4f), 0.f, 0.9f, 71);
+		M->Enfeitar(TEXT("maranta"), LojaU(XW0 + 0.23f, 0.465f, ZC + 0.4f), 0.f, 1.f, 72);
+		M->Enfeitar(TEXT("jiboia"), LojaU(XW0 + 0.18f, 0.915f, ZC - 0.35f), 0.f, 0.55f, 73);
+		M->Enfeitar(TEXT("bromelia"), LojaU(XW0 + 0.18f, 0.915f, ZC + 0.4f), 0.f, 0.9f, 74);
+		M->Enfeitar(TEXT("peperomia"), LojaU(XW0 + 0.14f, 1.365f, ZC - 0.35f), 0.f, 1.f, 75);
+		M->Enfeitar(TEXT("samambaia_mini"), LojaU(XW0 + 0.14f, 1.365f, ZC + 0.35f), 0.f, 0.6f, 76);
 	}
 
 	// ---- Expositor baixo atras do vidro da direita (aparece da rua) ----

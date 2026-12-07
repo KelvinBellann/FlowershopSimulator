@@ -7,7 +7,6 @@
 #include "Gestao.h"
 #include "Agua.h"
 #include "Crescimento.h"
-#include "IrrigacaoManual.h"
 #include "Components/SceneComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -147,11 +146,7 @@ namespace
 	 * Cartao de uma estufa na tela cheia: numero, nome, botao da irrigacao, vasos, valor, barra e os cinco contadores.
 	 * Devolve true quando o botao da irrigacao foi clicado (MX, MY: mouse; bClique: borda de subida do botao).
 	 */
-	/**
-	 * Cartao de uma estufa na tela cheia. Rega: -1 sem o botao, 0 nada a regar, 1 pode regar, 2 regando (IrrigacaoManual).
-	 * Devolve 0 nada clicado, 1 clicou no selo da irrigacao automatica, 2 clicou em REGAR (estufa toda).
-	 */
-	int32 PEST_CartaoEstufa(UCanvas* C, const FPestEstufa& D, float X, float Y, float W, float H, float S, float MX, float MY, bool bClique, int32 Rega)
+	bool PEST_CartaoEstufa(UCanvas* C, const FPestEstufa& D, float X, float Y, float W, float H, float S, float MX, float MY, bool bClique)
 	{
 		FlorUI::Cartao(C, X, Y, W, H, FlorUI::Branco, FlorUI::CremeEscuro, FlorUI::RAIO_CARTAO * S, true);
 		const float P = 16.f * S;
@@ -177,24 +172,10 @@ namespace
 		const float LUsada = FlorUI::LarguraSelo(C, TSelo, TamBotao, EFlorIcone::Regador);
 		FlorUI::RetanguloRedondo(C, XSelo, YSelo, LSelo, HSelo, HSelo * 0.5f, bSobre ? (D.Irrig == 2 ? FlorUI::Verde : FlorUI::Vermelho) : PEST_CorIrrigacao(D.Irrig));
 		FlorUI::Selo(C, TSelo, XSelo + (LSelo - LUsada) * 0.5f, YSelo, TamBotao, bSobre ? (D.Irrig == 2 ? FlorUI::Verde : FlorUI::Vermelho) : PEST_CorIrrigacao(D.Irrig), FlorUI::Branco, EFlorIcone::Regador);
-		// Botao REGAR (agente IRRIGACAO MANUAL): rega a estufa toda pelo gotejo, a esquerda do selo da automatica.
-		float LRega = 0.f;
-		bool bSobreRega = false;
-		if (Rega >= 0)
-		{
-			const FString TRega = Rega == 2 ? FString(TEXT("REGANDO")) : FString(TEXT("REGAR"));
-			LRega = FlorUI::LarguraSelo(C, TRega, TamBotao, EFlorIcone::Gota);
-			const float XRega = XSelo - 8.f * S - LRega;
-			bSobreRega = Rega == 1 && MX >= XRega && MX <= XRega + LRega && MY >= YSelo && MY <= YSelo + HSelo;
-			if (bSobreRega) FlorUI::RetanguloRedondo(C, XRega - 3.f * S, YSelo - 3.f * S, LRega + 6.f * S, HSelo + 6.f * S, HSelo * 0.5f + 3.f * S, FlorUI::Tinta);
-			const FLinearColor CorRega = Rega == 1 ? FlorUI::Azul : (Rega == 2 ? FlorUI::Verde : FlorUI::CremeEscuro);
-			FlorUI::Selo(C, TRega, XRega, YSelo, TamBotao, CorRega, Rega == 0 ? FlorUI::Cinza : FlorUI::Branco, EFlorIcone::Gota);
-			LRega += 8.f * S;
-		}
 		const float XT = X + P + 2.f * RB + 10.f * S;
 		const float LT = PEST_TextoMeio(C, FString::Printf(TEXT("Estufa %d"), D.Numero), XT, Y1, TamTit, W * 0.45f, FlorUI::Tinta, EFlorAlinha::Esquerda);
 		const float XTipo = XT + LT + 10.f * S;
-		const float LTipo = X + W - P - LSelo - LRega - 8.f * S - XTipo;
+		const float LTipo = X + W - P - LSelo - 8.f * S - XTipo;
 		if (LTipo > 20.f * S) PEST_TextoMeio(C, FlorUI::Caber(C, D.Tipo, TamPeq, LTipo), XTipo, Y1, TamPeq, LTipo, FlorUI::Cinza, EFlorAlinha::Esquerda);
 
 		// Linha 2: vasos ocupados/total (grande) e valor dos prontos.
@@ -226,8 +207,7 @@ namespace
 			D.ProximaMin >= 0 ? FlorUI::Tinta : FlorUI::Cinza);
 		if (D.ProntasDia > 0)
 			FlorUI::Selo(C, FString::Printf(TEXT("+%d ate amanha"), D.ProntasDia), X + W - P - LAmanha, Y5, TamPeq, FlorUI::Verde, FlorUI::Branco);
-		if (bSobreRega && bClique) return 2;
-		return bSobre && bClique ? 1 : 0;
+		return bSobre && bClique;
 	}
 }
 
@@ -948,22 +928,10 @@ void APainelEstufas::DesenharTela(AHUD* Hud, UCanvas* Canvas)
 	const float GG = 16.f * S;
 	const float WC = (PW - 2.f * MR - (Cols - 1) * GG) / Cols;
 	const float HCd = FMath::Min(310.f * S, (AreaH - (Filas - 1) * GG) / Filas);
-	int32 Clicada = INDEX_NONE, Regar = INDEX_NONE;
+	int32 Clicada = INDEX_NONE;
 	for (int32 i = 0; i < N; i++)
-	{
-		// Botao REGAR da estufa (gotejo de todas as fileiras): so com a irrigacao manual montada.
-		int32 Rega = -1;
-		if (M->IrrigacaoManual) Rega = M->IrrigacaoManual->EstufaRegando(i) ? 2 : (M->IrrigacaoManual->PrecisamEstufa(i) > 0 ? 1 : 0);
-		const int32 Clique = PEST_CartaoEstufa(Canvas, Dados[i], X0 + MR + (i % Cols) * (WC + GG), YG + (i / Cols) * (HCd + GG), WC, HCd, S, MX, MY, bClique, Rega);
-		if (Clique == 1) Clicada = i;
-		else if (Clique == 2) Regar = i;
-	}
+		if (PEST_CartaoEstufa(Canvas, Dados[i], X0 + MR + (i % Cols) * (WC + GG), YG + (i / Cols) * (HCd + GG), WC, HCd, S, MX, MY, bClique)) Clicada = i;
 	if (Clicada != INDEX_NONE) TrocarIrrigacaoEstufa(Clicada);
-	if (Regar != INDEX_NONE && M->IrrigacaoManual && M->IrrigacaoManual->RegarEstufa(Regar, true))
-	{
-		Mensagem = FString::Printf(TEXT("Estufa %d: regando %d vasos"), Dados[Regar].Numero, M->IrrigacaoManual->PrecisamEstufa(Regar));
-		MensagemAte = static_cast<float>(GetWorld()->GetTimeSeconds()) + PEST_MENSAGEM_S;
-	}
 
 	// Rodape: legenda dos icones, mensagem da ultima acao e tecla para fechar.
 	const float YF = Y0 + PH - Rodape * 0.5f - TamPeq * 0.65f;

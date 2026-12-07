@@ -226,9 +226,7 @@ private:
 	UPROPERTY()
 	USceneComponent* GrupoBuque = nullptr;
 	UPROPERTY()
-	USceneComponent* GrupoVassoura = nullptr;  // cabeca da vassoura (cerdas no chao)
-	UPROPERTY()
-	USceneComponent* CaboVassoura = nullptr;   // cabo: passa pelas palmas (posto a cada quadro)
+	USceneComponent* GrupoVassoura = nullptr;
 	UPROPERTY()
 	USceneComponent* GrupoRegador = nullptr;
 	UPROPERTY()
@@ -298,24 +296,6 @@ private:
 	FVector BalcaoPonto = FVector::ZeroVector;
 	FVector BalcaoLado = FVector(0.f, 1.f, 0.f);
 	float PesoGestoAtual = 0.f;      // peso do gesto no ultimo Animar (regador inclina regando)
-	// Vassoura (posta a cada quadro pelas maos em AtualizarCarga): eixo planejado do cabo (ator), quanto as duas maos
-	// seguram (varrendo) e quanto as cerdas sobem do chao (carregando).
-	FVector VassouraEixo = FVector(0.f, 0.f, 1.f);
-	float VassouraDuas = 0.f;
-	float VassouraLevanta = 0.f;
-	float VarrerPeso = 0.f, VarrerPesoV = 0.f, VarrerFase = 0.f;
-	// Pendulo do que vai pendurado (0 acessorio na mao esquerda, 1 sacola na direita): angulos (rad) e a mao.
-	float PendP[2] = { 0.f, 0.f }, PendR[2] = { 0.f, 0.f }, PendVP[2] = { 0.f, 0.f }, PendVR[2] = { 0.f, 0.f };
-	FVector PendMao[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	FVector PendVelMao[2] = { FVector::ZeroVector, FVector::ZeroVector };
-	bool bPendIni[2] = { false, false };
-	/** Raios das pegadas (cm do eixo do objeto ate o centro da palma, mao fechada). */
-	static constexpr float RAIO_PEGA_CABO = 2.2f;
-	static constexpr float RAIO_PEGA_HASTES = 2.4f;
-	static constexpr float RAIO_PEGA_ALCA = 1.8f;
-	/** Vassoura (fracao da altura): cabo, altura do encaixe do cabo na cabeca. */
-	static constexpr float VASS_CABO = 0.8f;
-	static constexpr float VASS_ENCAIXE = 0.06f;
 
 	// ---------- animacao ----------
 	float Tempo = 0.f;
@@ -331,13 +311,6 @@ private:
 	float CabecaYaw = 0.f, CabecaPitch = 0.f;
 	float ProxEspiada = 3.f;
 	float EspiadaYaw = 0.f;
-	float EspiadaPitch = 0.f;
-	FVector EspiadaPonto = FVector::ZeroVector;   // alguem perto para olhar (mundo)
-	bool bEspiadaPonto = false;
-	float OlharYaw = 0.f, OlharYawV = 0.f, OlharPitch = 0.f, OlharPitchV = 0.f;   // olhar da malha (molas)
-	float UltimoAlvoYaw = 0.f;
-	float FalaPeso = 0.f, FalaPesoV = 0.f;        // gesticular falando (mao livre)
-	float PiscarTotal = 0.f;
 	float HumorAlvo = 0.f, HumorAtual = 0.f;
 	EGesto GestoAtual = EGesto::Nenhum;
 	float GestoT = 0.f, GestoDur = 0.f;
@@ -357,8 +330,6 @@ private:
 	void CriarMaco();
 	void CriarBuque();
 	void CriarVassoura();
-	/** Poe a cabeca da vassoura no chao e o cabo pelas palmas (todo quadro). */
-	void AtualizarVassoura();
 	void CriarRegador();
 	/** Regador de florista (mesmas medidas do ALojaFlor::Regador) no Pai, com a base em Z = DZ (cm). */
 	void MontarRegador(USceneComponent* Pai, UMaterialInterface* Mat, float DZ);
@@ -376,10 +347,6 @@ private:
 	EPega PegaPose() const;
 	/** Centro da palma da mao K (0 esquerda, 1 direita) no mundo: segue os ossos (malha) ou os pivos (procedural). */
 	FVector PalmaMundo(int32 K) const;
-	/** Centro do que a mao K segura (eixo do cabo, alca, hastes): palma + normal da palma * Raio (cm, mundo). */
-	FVector PegaMundo(int32 K, float Raio) const;
-	/** Balanco de pendulo do que vai pendurado na mao K (sacola, acessorio), pela aceleracao da mao. */
-	FRotator Pendulo(int32 K, const FVector& Mao, float Comprimento, float Dt);
 	/** Poe o que segura no lugar certo: entre as palmas, na mao, pela alca, ou no balcao. Todo quadro. */
 	void AtualizarCarga(float Dt);
 
@@ -403,12 +370,6 @@ private:
 	// ---------- animacao ----------
 	void Andar(float Dt);
 	void Animar(float Dt);
-	/** Avanca o gesto atual e devolve o peso dele (entra e sai suave). */
-	float AvancarGesto(float Dt);
-	/** Pessoa realista: motor de passos, IK dos bracos para pegadas e gestos, olhar (ClienteMalha.cpp). */
-	void AnimarMalha(float Dt, float PesoG);
-	/** Escolhe a proxima espiada: alguem perto (cliente, ajudante, jogador), um ponto das prateleiras ou a frente. */
-	void EscolherEspiada();
 	void AnimarRosto(float Dt);
 	void AtualizarBalao();
 	/** Altura do quadril ate a sola com a perna nesses angulos (graus). */

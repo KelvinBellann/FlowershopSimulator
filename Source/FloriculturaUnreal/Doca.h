@@ -430,10 +430,6 @@ private:
 	UPROPERTY()
 	UInstancedStaticMeshComponent* ExpoArmacao;
 
-	/** Paredes invisiveis dos guarda-corpos da rampa (so o canal Pawn: jogador e carrinho nao passam entre os postes). */
-	UPROPERTY()
-	TArray<UBoxComponent*> RampaBarreiras;
-
 	UPROPERTY()
 	UMaterialInterface* MatVermelhoAceso;
 	UPROPERTY()
@@ -491,19 +487,10 @@ private:
 	void Solido(UMaterialInterface* Mat, float CX, float CY, float CZ, float SX, float SY, float SZ, const FRotator& Giro = FRotator::ZeroRotator, bool bColisao = true, bool bSombra = true, int32 Malha = 0);
 	UStaticMeshComponent* Peca(USceneComponent* Pai, int32 Malha, UMaterialInterface* Mat, const FVector& PosCm, const FVector& Escala, const FRotator& Giro = FRotator::ZeroRotator, bool bAlvo = false);
 	USceneComponent* Pivo(USceneComponent* Pai, const FVector& PosCm, const FRotator& Giro = FRotator::ZeroRotator);
-	void TextoChao(const FString& Texto, float X, float Z, float Yaw, float Tamanho, const FColor& Cor, float Y = 0.03f);
-	void SetaPintada(float X, float Z, float Yaw, UMaterialInterface* Tinta, float Y = 0.026f);
+	void TextoChao(const FString& Texto, float X, float Z, float Yaw, float Tamanho, const FColor& Cor);
+	void SetaPintada(float X, float Z, float Yaw, UMaterialInterface* Tinta);
 	void Patio();
 	void Plataforma();
-	/** Rampa de concreto para os carrinhos de flores (plataforma -> patio, lado das estufas; NBR 9050). */
-	void Rampa();
-	/**
-	 * Corrimao duplo (0,92 e 0,70 m) amarelo ao longo de uma linha de pontos (metros Unity: X = x, Y = altura do piso,
-	 * Z = z). Lado 1: o lado de dentro (onde ficam os corrimaos) e a esquerda de quem anda do primeiro ponto ao ultimo;
-	 * -1 a direita. bGuarda: guarda-corpo de 1,10 m com travessa e parede invisivel (canal Pawn). Prolonga: m de corrimao
-	 * reto alem do primeiro/ultimo ponto (NBR 9050: 0,30 m).
-	 */
-	void RampaCorrimao(const TArray<FVector>& Pontos, float Lado, bool bGuarda, float ProlongaIni, float ProlongaFim);
 	void Cobertura();
 	void CamaraFria();
 	void BaiasDeCarga();

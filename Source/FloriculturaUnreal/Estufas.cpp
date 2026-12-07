@@ -2,7 +2,6 @@
 #include "Estufas.h"
 #include "MundoFlor.h"
 #include "FlorUI.h"
-#include "EncaixePlanta.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -154,12 +153,10 @@ namespace
 
 	// Frente de cada estufa nova: calcada na porta, canteiro e placa grande a direita (a irrigacao sobe a esquerda).
 	constexpr float EST_CALCADA_LARG = 3.6f, EST_CALCADA_FUNDO = 1.2f, EST_CAMINHO_LARG = 2.4f;
-	// Canteiro de 0,8 m de fundo (parede de 8 cm): cabe samambaia sem as folhas passarem pela parede (EncaixePlanta).
-	constexpr float EST_CANTEIRO_DX = 3.1f, EST_CANTEIRO_W = 2.4f, EST_CANTEIRO_D = 0.8f, EST_CANTEIRO_DZ = 1.0f;
+	constexpr float EST_CANTEIRO_DX = 3.1f, EST_CANTEIRO_W = 2.4f, EST_CANTEIRO_D = 0.6f, EST_CANTEIRO_DZ = 0.9f;
 	constexpr float EST_PLACA_DX = 3.0f, EST_PLACA_DZ = 2.2f, EST_PLACA_W = 2.8f, EST_PLACA_H = 1.1f, EST_PLACA_Y = 1.8f;
 
 	const TCHAR* const EST_GALV = TEXT("#c4c8c6");      // aco galvanizado
-	constexpr float EST_TABUA_CHAO_ALT = 0.08f;         // m: borda de tabua do canteiro no chao (era 0,14: folhas passavam)
 
 	// Lotes para estufas novas no fundo do terreno (x -40 a 46, z -118 a -226): 3 colunas de 28 m e 2 filas.
 	// Cada fila tem na frente uma faixa de 3,4 m (calcada, canteiro, cavalete da irrigacao e placa) e uma avenida
@@ -1149,9 +1146,8 @@ void AEstufas::CriarBancadaModulo(const FEstPlano& P, float LX, float BZ, const 
 		// Canteiro no chao: rafia preta (anti-mato) com borda de tabua; os vasos ficam direto no chao.
 		UMaterialInterface* Tabua = M->Cor(TEXT("#8a6a45"), 0.9f);
 		M->Caixa(LX, 0.03f, BZ, 1.2f, 0.02f, 3.f, M->Cor(TEXT("#232422"), 0.95f), Dica);
-		// Tabua baixa (EST_TABUA_CHAO_ALT): as folhas de baixo das gerberas e girassois passam por cima, nao por dentro.
-		for (float S : { -0.63f, 0.63f }) Detalhe(LX + S, EST_TABUA_CHAO_ALT / 2.f, BZ, 0.03f, EST_TABUA_CHAO_ALT, 3.f, Tabua, true);
-		for (float S : { -1.5f, 1.5f }) Detalhe(LX, EST_TABUA_CHAO_ALT / 2.f, BZ + S, 1.29f, EST_TABUA_CHAO_ALT, 0.03f, Tabua, true);
+		for (float S : { -0.63f, 0.63f }) Detalhe(LX + S, 0.07f, BZ, 0.03f, 0.14f, 3.f, Tabua, true);
+		for (float S : { -1.5f, 1.5f }) Detalhe(LX, 0.07f, BZ + S, 1.29f, 0.14f, 0.03f, Tabua, true);
 		// Estaca com a etiqueta do lote.
 		Detalhe(LX + 0.66f, 0.1f, BZ + 1.2f, 0.012f, 0.2f, 0.012f, Branco);
 		Detalhe(LX + 0.66f, 0.22f, BZ + 1.2f, 0.008f, 0.07f, 0.1f, Branco);
@@ -1443,35 +1439,13 @@ void AEstufas::CarrinhoDinamarques(float X, float Z, bool bAoLongoDeZ, const TAr
 	if (Plantas.Num() == 0) return;
 	FRandomStream R(Semente);
 	int32 Cont = 0;
-	const FVector Centro0 = Ponto(0.f, 0.f, 0.f);
-	const float GiroCarrinho = bAoLongoDeZ ? 0.f : 90.f;   // X do recipiente = comprimento do carrinho
 	for (int32 n = 0; n < 3; n++)
-	{
-		// Cada prateleira e o recipiente dos vasos (EncaixePlanta): nada desce por dentro do tampo (o que cai, cai pela
-		// beira), nada passa da prateleira de cima; o que nao couber nem menor da lugar a outra especie.
-		FEncaixeRecipiente Prat;
-		Prat.Centro = Centro0;
-		Prat.Yaw = GiroCarrinho;
-		Prat.MeioX = (Comp - 0.04f) * 50.f;
-		Prat.MeioY = (Larg - 0.02f) * 50.f;
-		Prat.Parede = 1.f;
-		Prat.ZBorda = Niveis[n] * 100.f;
-		Prat.ZTerra = Prat.ZTerraMax = (Niveis[n] + 0.005f) * 100.f;
-		Prat.ZChao = 1.f;
-		Prat.ZTeto = n + 1 < 3 ? (Niveis[n + 1] - 0.02f) * 100.f - 1.f : 1.e6f;
-		Prat.bEnterrado = false;
 		for (float A : { -0.42f, 0.f, 0.42f })
 		{
 			if (R.FRand() < 0.15f) continue;   // um lugar vazio aqui e ali
-			const float B = R.FRandRange(-0.06f, 0.06f);
-			const float GiroVaso = R.FRandRange(0.f, 360.f);
-			const FVector L = FRotator(0.f, GiroCarrinho, 0.f).UnrotateVector(Ponto(A, B, 0.f) - Centro0);
-			for (int32 k = 0; k < Plantas.Num(); k++)
-				if (EncaixePlanta::Plantar(M, Prat, Plantas[(Cont + k) % Plantas.Num()], FVector2D(L.X, L.Y), GiroVaso, 0.75f, Semente * 7 + Cont, 0.6f))
-					break;
+			M->Enfeitar(Plantas[Cont % Plantas.Num()], Ponto(A, R.FRandRange(-0.06f, 0.06f), Niveis[n] + 0.005f), R.FRandRange(0.f, 360.f), 0.75f, Semente * 7 + Cont);
 			Cont++;
 		}
-	}
 }
 
 void AEstufas::Engradados(float X, float Z, int32 Pilhas, int32 Semente)

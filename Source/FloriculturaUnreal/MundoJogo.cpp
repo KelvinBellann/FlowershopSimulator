@@ -22,8 +22,6 @@
 #include "Lixeira.h"
 #include "Apresentacao.h"
 #include "Crescimento.h"
-#include "Carrinho.h"
-#include "IrrigacaoManual.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -269,8 +267,7 @@ FTransform AMundoFlor::TransformDoSlot(const FVaso& V) const
 	if (!Slots.IsValidIndex(V.Slot) || V.Onde == EOndeVaso::Jogador || V.Onde == EOndeVaso::Cliente || V.Onde == EOndeVaso::Fora)
 		return FTransform(FRotator::ZeroRotator, FVector(0.f, 0.f, -5000.f), FVector(0.001f));
 	const FSlot& S = Slots[V.Slot];
-	// Muda/crescendo: a planta sobe ate a terra do vaso cheio (PotesMuda.cpp; o vasinho encolhido da malha fica dentro dele).
-	return FTransform(FRotator(0.f, S.Yaw, 0.f), S.Pos + FVector(0.f, 0.f, AlturaMuda(V)), FVector(S.Escala * EscalaEstagio(V)));
+	return FTransform(FRotator(0.f, S.Yaw, 0.f), S.Pos, FVector(S.Escala * EscalaEstagio(V)));
 }
 
 int32 AMundoFlor::NovoVaso(int32 EspIdx, int32 SlotIdx, float Progresso)
@@ -315,7 +312,6 @@ void AMundoFlor::AtualizarVisual(int32 Id)
 	V.Grupo->UpdateInstanceTransform(V.Inst, TransformDoSlot(V), false, false, true);
 	V.Grupo->SetCustomDataValue(V.Inst, 0, Murcha(V), false);
 	V.Grupo->SetCustomDataValue(V.Inst, 1, V.Molhado, false);
-	AtualizarPote(Id);   // vaso cheio da muda (PotesMuda.cpp)
 }
 
 void AMundoFlor::MostrarVaso(int32 Id)
@@ -337,13 +333,11 @@ void AMundoFlor::LiberarVaso(int32 Id)
 {
 	if (!Vasos.IsValidIndex(Id)) return;
 	FVaso& V = Vasos[Id];
-	if (V.Onde == EOndeVaso::Carrinho && Carrinhos) Carrinhos->AoLiberarVaso(Id);   // vendido ou jogado fora do carrinho
 	if (Slots.IsValidIndex(V.Slot) && Slots[V.Slot].Vaso == Id) Slots[V.Slot].Vaso = INDEX_NONE;
 	SoltarInstancia(V);
 	V.Onde = EOndeVaso::Fora;
 	V.Slot = INDEX_NONE;
 	V.bReservado = false;
-	AtualizarPote(Id);   // solta o vaso cheio da muda (PotesMuda.cpp)
 	VasosLivres.Add(Id);
 	if (VasoNaMao == Id) VasoNaMao = INDEX_NONE;
 }
@@ -365,14 +359,6 @@ void AMundoFlor::IniciarJogo()
 		PPr.Owner = this;
 		Precos = GetWorld()->SpawnActor<APrecos>(APrecos::StaticClass(), FTransform::Identity, PPr);
 		if (Precos) Precos->Montar(this);
-	}
-	// Carrinhos de flores (agente LOGISTICA): antes do Carregar, que poe os vasos de volta nas prateleiras deles.
-	if (!Carrinhos && GetWorld())
-	{
-		FActorSpawnParameters PCar;
-		PCar.Owner = this;
-		Carrinhos = GetWorld()->SpawnActor<ACarrinhos>(ACarrinhos::StaticClass(), FTransform::Identity, PCar);
-		if (Carrinhos) Carrinhos->Montar(this);
 	}
 	if (Carregar()) Avisar(FlorUI::Aviso(EFlorIcone::Check, FString::Printf(TEXT("Jogo carregado: dia %d"), DiaJogo())));
 	else
@@ -419,15 +405,6 @@ void AMundoFlor::IniciarJogo()
 		PP.Owner = this;
 		PainelEstufas = GetWorld()->SpawnActor<APainelEstufas>(APainelEstufas::StaticClass(), FTransform::Identity, PP);
 		if (PainelEstufas) PainelEstufas->Montar(this);
-	}
-	// Irrigacao manual (agente IRRIGACAO MANUAL): registro em cada fileira e quadro REGAR TUDO na porta de cada estufa.
-	// Depois do Carregar (lotes do save ja construidos; os comprados depois aparecem sozinhos) e antes do assistente.
-	if (!IrrigacaoManual && GetWorld())
-	{
-		FActorSpawnParameters PIm;
-		PIm.Owner = this;
-		IrrigacaoManual = GetWorld()->SpawnActor<AIrrigacaoManual>(AIrrigacaoManual::StaticClass(), FTransform::Identity, PIm);
-		if (IrrigacaoManual) IrrigacaoManual->Montar(this);
 	}
 	// Lixeiras de compostagem (agente DESCARTE): loja, deposito e saida das estufas. Antes do assistente (ele aponta para elas).
 	if (!Lixeira && GetWorld())
@@ -504,7 +481,6 @@ void AMundoFlor::Salvar(bool bAvisar)
 	if (Buques) Buques->Salvar(S->PedidosBuque);
 	if (Gestao) Gestao->SalvarEm(S->Gestao);
 	if (Precos) Precos->SalvarEm(*S);
-	if (Carrinhos) Carrinhos->SalvarEm(*S);
 	if (Estufas)
 	{
 		S->Lotes = Estufas->LotesConstruidos();
@@ -513,7 +489,7 @@ void AMundoFlor::Salvar(bool bAvisar)
 	for (int32 i = 0; i < Vasos.Num(); i++)
 	{
 		const FVaso& V = Vasos[i];
-		if (V.Onde == EOndeVaso::Fora || V.Onde == EOndeVaso::Carrinho) continue;   // os do carrinho vao em S->Carrinhos
+		if (V.Onde == EOndeVaso::Fora) continue;
 		FVasoSalvo VS;
 		VS.Slot = V.Onde == EOndeVaso::Jogador ? INDEX_NONE : V.Slot;
 		VS.Esp = V.Esp;
@@ -581,8 +557,6 @@ bool AMundoFlor::Carregar()
 		}
 		AtualizarVisual(Id);
 	}
-	// Vasos nos carrinhos de flores e onde cada carrinho ficou (save antigo: nada, ficam vazios nos lugares).
-	if (Carrinhos) Carrinhos->CarregarDe(*S);
 	return true;
 }
 
@@ -820,23 +794,11 @@ int32 AMundoFlor::SlotNaMira(const FVector& Ini, const FVector& Dir, const FHitR
 
 FString AMundoFlor::DicaMira(const FVector& Ini, const FVector& Dir, const FHitResult* Hit) const
 {
-	// Carrinho de flores (agente LOGISTICA): empurrando, o cartao dele fica sempre; parado, quando esta na mira.
-	if (Carrinhos)
-	{
-		const FString DicaCarrinho = Carrinhos->DicaInterativa(Hit ? Hit->GetComponent() : nullptr);
-		if (!DicaCarrinho.IsEmpty()) return DicaCarrinho;
-	}
 	// Painel das estufas (agente ESTUFAS-PAINEL): cartao com os prontos e o valor.
 	if (Hit && PainelEstufas)
 	{
 		const FString DicaPainel = PainelEstufas->DicaInterativa(Hit->GetComponent());
 		if (!DicaPainel.IsEmpty()) return DicaPainel;
-	}
-	// Registro da fileira, quadro REGAR TUDO e seletor AUTO/DESL (agente IRRIGACAO MANUAL).
-	if (Hit && IrrigacaoManual)
-	{
-		const FString DicaRega = IrrigacaoManual->DicaInterativa(Hit->GetComponent());
-		if (!DicaRega.IsEmpty()) return DicaRega;
 	}
 	// Lixeiras de compostagem (agente DESCARTE): "Descartar: especie (perde R$ X)" com vaso na mao.
 	if (Hit && Lixeira)
@@ -988,8 +950,6 @@ void AMundoFlor::AtualizarJogadorMao(AJogadorFP* J)
 
 void AMundoFlor::Usar(AJogadorFP* J, const FVector& Ini, const FVector& Dir, const FHitResult* Hit)
 {
-	// Carrinho de flores (agente LOGISTICA): E solta o carrinho empurrado, pega o da mira ou poe nele o vaso da mao.
-	if (Carrinhos && Carrinhos->UsarInterativo(J, Hit ? Hit->GetComponent() : nullptr)) return;
 	// Painel das estufas (agente ESTUFAS-PAINEL): E abre a tela de detalhe; com ela aberta, E a fecha.
 	if (PainelEstufas && PainelEstufas->UsarInterativo(Hit ? Hit->GetComponent() : nullptr)) return;
 	// Tela cheia do mural da loja aberta: E a fecha (agente UI).
@@ -998,8 +958,6 @@ void AMundoFlor::Usar(AJogadorFP* J, const FVector& Ini, const FVector& Dir, con
 		Mural->FecharTela();
 		return;
 	}
-	// Registro da fileira, quadro REGAR TUDO e seletor AUTO/DESL (agente IRRIGACAO MANUAL).
-	if (Hit && IrrigacaoManual && IrrigacaoManual->UsarInterativo(Hit->GetComponent())) return;
 	// 0) Gavetas, portas, quadro de encomendas e caixotes (agente LOJA). Com a tela do quadro aberta, E a fecha.
 	if (Loja && Loja->UsarInterativo(Hit ? Hit->GetComponent() : nullptr, J)) return;
 	if (Banheiro && Banheiro->UsarInterativo(Hit ? Hit->GetComponent() : nullptr)) return;
@@ -1112,10 +1070,6 @@ void AMundoFlor::Usar(AJogadorFP* J, const FVector& Ini, const FVector& Dir, con
 
 void AMundoFlor::Regar(AJogadorFP* J, const FVector& Ini, const FVector& Dir, const FHitResult* Hit)
 {
-	// Carrinho de flores (agente LOGISTICA): R rega os vasos do carrinho empurrado ou do que esta na mira.
-	if (Carrinhos && Carrinhos->Regar(Hit ? Hit->GetComponent() : nullptr)) return;
-	// R no registro da fileira ou no quadro da estufa = E (agente IRRIGACAO MANUAL).
-	if (Hit && IrrigacaoManual && IrrigacaoManual->UsarInterativo(Hit->GetComponent())) return;
 	const int32 SV = SlotNaMira(Ini, Dir, Hit, true, 350.f);
 	if (SV != INDEX_NONE)
 	{
@@ -1259,8 +1213,6 @@ int32 AMundoFlor::ProntosNaEstufa() const
 	int32 N = 0;
 	for (const FVaso& V : Vasos)
 		if (V.Onde == EOndeVaso::Bancada && !V.bMorta && Vendavel(V)) N++;
-	// O caminhao do atacado (Doca) tambem conta os vasos deixados nos carrinhos da plataforma.
-	if (Carrinhos) N += Carrinhos->ProntosParaAtacado();
 	return N;
 }
 
@@ -1268,10 +1220,8 @@ int32 AMundoFlor::CarregarAtacado(int32 Max, float& ValorPago, TArray<UStaticMes
 {
 	ValorPago = 0.f;
 	if (Max <= 0) return 0;
-	// Primeiro os vasos que o jogador deixou nos carrinhos da plataforma da doca (agente LOGISTICA); depois, das
-	// bancadas, passadas primeiro (perdem valor na loja), depois floridas e em botao.
+	// Passadas primeiro (perdem valor na loja), depois floridas e em botao.
 	TArray<int32> Escolhidos;
-	if (Carrinhos) Carrinhos->VasosParaAtacado(Escolhidos, Max);
 	for (int32 Passo = 0; Passo < 2 && Escolhidos.Num() < Max; Passo++)
 		for (int32 i = 0; i < Vasos.Num() && Escolhidos.Num() < Max; i++)
 		{

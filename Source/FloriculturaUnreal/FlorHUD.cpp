@@ -16,7 +16,6 @@
 #include "Manuseaveis.h"
 #include "Apresentacao.h"
 #include "Crescimento.h"
-#include "Carrinho.h"
 
 namespace
 {
@@ -101,12 +100,6 @@ void AFlorHUD::DrawHUD()
 		Mundo->Mural->DesenharTela(C);
 		return;
 	}
-	// Carrinho de flores (agente LOGISTICA): tela de carregar/descarregar com o mouse.
-	if (Mundo && Mundo->Carrinhos && Mundo->Carrinhos->TelaAberta())
-	{
-		Mundo->Carrinhos->DesenharTela(this, C);
-		return;
-	}
 
 	AJogadorFP* J = Cast<AJogadorFP>(GetOwningPawn());
 	float LimiteBaixo = H - 60.f * S;   // o cartao da mira nao desce abaixo disto (nem cobre o cartao do vaso na mao)
@@ -123,8 +116,6 @@ void AFlorHUD::DrawHUD()
 		DesenharBuques(Mundo);
 		// Assistente (agente FACILITACAO): cartao "Proximo passo"/tutorial embaixo dos selos e seta na borda da tela.
 		if (Mundo->Assistente) Mundo->Assistente->DesenharHUD(this, C);
-		// Carrinho de flores (agente LOGISTICA): com muitos vasos prontos, destaca um carrinho vazio (ate a primeira vez).
-		if (Mundo->Carrinhos) Mundo->Carrinhos->DesenharHUD(this, C);
 		// Proximo passo do assistente/onboarding (FlorUI::ProximoPasso): cartao embaixo do status e destaque no mundo.
 		if (const FFlorPasso* Passo = FlorUI::PassoAtual(this))
 		{

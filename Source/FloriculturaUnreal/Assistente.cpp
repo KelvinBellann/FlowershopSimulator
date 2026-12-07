@@ -21,7 +21,6 @@
 #include "Apresentacao.h"
 #include "Precos.h"
 #include "Estufas.h"
-#include "IrrigacaoManual.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Canvas.h"
@@ -57,7 +56,6 @@ namespace
 	// ---------- limites dos passos ----------
 	constexpr int32 ASS_PRAZO_URGENTE = 90;          // min de jogo: buque "para as 16h" vira passo
 	constexpr int32 ASS_SEDE_MIN = 3;                // vasos com sede nas estufas para virar passo
-	constexpr int32 ASS_SEDE_QUADRO = 6;             // com tantos numa estufa, aponta o registro/quadro REGAR TUDO (IrrigacaoManual)
 	constexpr int32 ASS_VAZIOS_MIN = 6;              // furos vazios nas estufas para sugerir plantar
 	constexpr int32 ASS_MAX_PACOTES = 5;             // por item no pedido recomendado
 	constexpr float ASS_DIAS_COBERTURA = 1.5f;       // estoque para 1,5 dia de consumo (a encomenda chega amanha 7h)
@@ -648,14 +646,6 @@ void AAssistente::Candidatos(TArray<FAssPasso>& Saida, int32& SedeTotal) const
 		P.Atalho = EAssAtalho::RegarTudo;
 		P.Verbo = TEXT("Regar tudo");
 		if (Mod != INDEX_NONE) NoModulo(P, Mod);
-		// Muitos com sede numa estufa: o caminho facil e o registro da fileira (dentro) ou o quadro da porta (fora).
-		FVector AlvoRega = FVector::ZeroVector;
-		FString TextoRega;
-		if (M->IrrigacaoManual && M->IrrigacaoManual->SugestaoSede(Jog, ASS_SEDE_QUADRO, AlvoRega, TextoRega))
-		{
-			P.Texto = TextoRega;
-			ASS_Mirar(P, AlvoRega, 60.f, 60.f);
-		}
 		Saida.Add(P);
 	}
 

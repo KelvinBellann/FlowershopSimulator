@@ -8,7 +8,6 @@
 #include "FlorUI.h"
 #include "Paisagem.h"
 #include "BuqueGeo.h"
-#include "Carrinho.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -52,38 +51,6 @@ namespace
 	constexpr float DOCA_LIMITE_FAIXAS_CM = 2350.f;                 // X Unreal entre as faixas (z 22 e z 25)
 	constexpr float DOCA_TELHADO_FRENTE_Z = -17.6f, DOCA_TELHADO_Y_FRENTE = 6.15f, DOCA_TELHADO_Y_FUNDO = 5.75f;
 	constexpr float DOCA_TRELICA_Z = -20.75f;
-
-	// ---------- rampa dos carrinhos de flores (agente LOGISTICA; Rampa()) ----------
-	// Rampa em U no lado oeste da plataforma, ao norte da escada (que continua): o carrinho sai da plataforma pelo patamar
-	// de cima, desce o lance 1 para o norte, vira no patamar de retorno e desce o lance 2 para o sul, chegando no passeio
-	// das estufas (z -24..-20,8) ao lado do pe da escada. Fica fora da curva de entrada dos caminhoes (que passa em z > -7)
-	// e do recuo da baia 1 (caminhao em x > 28,4).
-	// ABNT NBR 9050:2020, 6.6: i <= 8,33% com no maximo 0,80 m de desnivel por segmento; patamares de 1,20 m no minimo no
-	// inicio, no fim e entre segmentos (na mudanca de direcao, do tamanho da largura); largura livre recomendada 1,50 m
-	// (minimo 1,20 m); piso firme, regular e antiderrapante; guia de balizamento de 5 cm no minimo onde nao ha parede;
-	// corrimao dos dois lados a 0,92 m e 0,70 m, secao de 3 a 4,5 cm, prolongado 0,30 m no inicio e no fim; sinalizacao
-	// tatil de alerta antes e depois de cada segmento (NBR 16537). Carrinho empurrado a mao: ate 1:12 (4,8 graus).
-	// Aqui: dois lances de 8 m com 0,60 m de desnivel cada = 7,5% (4,3 graus), 1,55 m livres entre as guias.
-	constexpr float DOCA_RAMPA_X_OESTE = 20.45f;       // borda de fora do lance 2 (o cascalho vai ate x 20)
-	constexpr float DOCA_RAMPA_X_MEIO = 22.25f;        // divisa dos lances (lance 1 a leste, lance 2 a oeste)
-	constexpr float DOCA_RAMPA_Z_TOPO0 = -24.45f;      // patamar de cima = boca no guarda-corpo da plataforma
-	constexpr float DOCA_RAMPA_Z_TOPO1 = -22.25f;
-	constexpr float DOCA_RAMPA_COMP = 8.f;             // m de cada lance
-	constexpr float DOCA_RAMPA_PATAMAR = 2.4f;         // patamar de retorno: cabe o giro do carrinho com quem empurra
-	constexpr float DOCA_RAMPA_Z_VIRA0 = DOCA_RAMPA_Z_TOPO1 + DOCA_RAMPA_COMP;     // -14,25
-	constexpr float DOCA_RAMPA_Z_VIRA1 = DOCA_RAMPA_Z_VIRA0 + DOCA_RAMPA_PATAMAR;  // -11,85
-	constexpr float DOCA_RAMPA_Y_MEIO = DOCA_ALTURA * 0.5f;
-	constexpr float DOCA_RAMPA_FUNDO = -0.05f;         // base enterrada (sem fresta no chao)
-	constexpr float DOCA_RAMPA_GUIA = 0.1f, DOCA_RAMPA_GUIA_ALT = 0.15f;      // guia de balizamento / rodape
-	constexpr float DOCA_RAMPA_GUARDA = 1.1f, DOCA_RAMPA_TRAVESSA = 0.5f;     // guarda-corpo (NBR 14718) e travessa do meio
-	constexpr float DOCA_RAMPA_CORRIMAO[] = { 0.92f, 0.70f };
-	constexpr float DOCA_RAMPA_CORR_R = 0.02f, DOCA_RAMPA_CORR_AFASTA = 0.06f; // 4 cm de diametro, 6 cm do poste
-	constexpr float DOCA_RAMPA_POSTE_R = 0.025f;
-	constexpr float DOCA_RAMPA_PROLONGA = 0.3f;
-	constexpr float DOCA_RAMPA_POSTE = 1.5f;           // m no maximo entre postes
-	constexpr float DOCA_RAMPA_TATIL = 0.4f, DOCA_RAMPA_TATIL_AFASTA = 0.32f, DOCA_RAMPA_TATIL_PASSO = 0.07f;
-	constexpr float DOCA_RAMPA_FAIXA_PASSO = 0.4f, DOCA_RAMPA_FAIXA_LARG = 0.05f;   // faixas antiderrapantes
-	constexpr float DOCA_RAMPA_BARREIRA = 3.f;         // cm: meia espessura da parede invisivel do guarda-corpo
 
 	// ======================= iluminacao (unidades fisicas: lumens, candelas, nits, EV100) =======================
 	// Escala fotometrica do mundo: o sol do jogo tem 10 lux (o real tem ~100 000) e a exposicao automatica so anda
@@ -190,7 +157,9 @@ namespace
 	constexpr float DOCA_PAL_PEGA_Z = -26.f;       // dentro da porta da camara fria
 	constexpr float DOCA_PAL_SAIDA_Z = -23.f, DOCA_PAL_VOLTA_Z = -23.3f;
 	constexpr float DOCA_TEMPO_PEGAR = 0.9f, DOCA_TEMPO_MANOBRA = 0.25f;
-	// Os seis racks de enfeite da plataforma viraram carrinhos de flores de verdade (Carrinho.h, CarrinhoPlanta).
+	constexpr float DOCA_EXPO_X[] = { 24.9f, 25.75f, 26.6f, 45.1f, 44.25f, 43.4f };
+	constexpr int32 DOCA_EXPO_RACKS = UE_ARRAY_COUNT(DOCA_EXPO_X);
+	constexpr float DOCA_EXPO_Z = -23.2f;
 
 	/** Pernas do caminho de cada caminhao (por tipo e baia). */
 	enum EDocaPerna : int32 { DOCA_P_RUA, DOCA_P_ENTRADA, DOCA_P_RE, DOCA_P_ENCOSTO, DOCA_P_DESENCOSTO, DOCA_P_PATIO, DOCA_P_SAIDA, DOCA_PERNAS };
@@ -242,6 +211,8 @@ namespace
 	};
 	constexpr int32 DOCA_N_EMPRESAS = UE_ARRAY_COUNT(DOCA_EMPRESAS);
 	const TCHAR* DOCA_PELES[] = { TEXT("#f1c27d"), TEXT("#e0ac69"), TEXT("#c68642"), TEXT("#8d5524"), TEXT("#ffdbac") };
+	const TCHAR* DOCA_FLORES_EXPO[] = { TEXT("rosa_a"), TEXT("rosa_b"), TEXT("gerbera_a"), TEXT("gerbera_b"), TEXT("crisantemo_a"),
+		TEXT("crisantemo_b"), TEXT("kalanchoe_a"), TEXT("kalanchoe_b"), TEXT("violeta_a"), TEXT("begonia_a"), TEXT("girassol_a"), TEXT("orquidea_a") };
 
 	const FDocaTipo& DocaTipo(int32 I) { return DOCA_TIPOS[FMath::Clamp(I, 0, DOCA_N_TIPOS - 1)]; }
 
@@ -2791,7 +2762,7 @@ USceneComponent* ADoca::Pivo(USceneComponent* Pai, const FVector& PosCm, const F
 	return P;
 }
 
-void ADoca::TextoChao(const FString& Texto, float X, float Z, float Yaw, float Tamanho, const FColor& Cor, float Y)
+void ADoca::TextoChao(const FString& Texto, float X, float Z, float Yaw, float Tamanho, const FColor& Cor)
 {
 	// Texto deitado no chao (pitch 90): Yaw 180 le quem vai para +z, Yaw 0 le quem vem de +z.
 	UTextRenderComponent* R = NewObject<UTextRenderComponent>(this);
@@ -2802,17 +2773,17 @@ void ADoca::TextoChao(const FString& Texto, float X, float Z, float Yaw, float T
 	R->SetHorizontalAlignment(EHTA_Center);
 	R->SetVerticalAlignment(EVRTA_TextCenter);
 	R->SetTextRenderColor(Cor);
-	R->SetRelativeLocationAndRotation(AMundoFlor::U(X, Y, Z), FRotator(90.f, Yaw, 0.f));
+	R->SetRelativeLocationAndRotation(AMundoFlor::U(X, 0.03f, Z), FRotator(90.f, Yaw, 0.f));
 	R->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	R->SetCastShadow(false);
 	R->RegisterComponent();
 }
 
-void ADoca::SetaPintada(float X, float Z, float Yaw, UMaterialInterface* Tinta, float Y)
+void ADoca::SetaPintada(float X, float Z, float Yaw, UMaterialInterface* Tinta)
 {
 	// Seta pintada no chao apontando para Yaw (Unreal): haste e duas pontas.
 	UInstancedStaticMeshComponent* G = M->Grupo(M->MalhaBasica(0), Tinta, TEXT("doca-pintura"), false, false);
-	const FVector Centro = AMundoFlor::U(X, Y, Z);
+	const FVector Centro = AMundoFlor::U(X, 0.026f, Z);
 	const FVector Dir = FRotator(0.f, Yaw, 0.f).Vector();
 	G->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), Centro, FVector(2.f, 0.28f, 0.004f)));
 	const FVector Ponta = Centro + Dir * 100.f;
@@ -2861,7 +2832,6 @@ void ADoca::Montar(AMundoFlor* Mundo)
 
 	Patio();
 	Plataforma();
-	Rampa();
 	Cobertura();
 	CamaraFria();
 	BaiasDeCarga();
@@ -2975,10 +2945,9 @@ void ADoca::Plataforma()
 		M->Tubo(AMundoFlor::U(23.85f, 1.0f, ZC), AMundoFlor::U(23.85f, 1.9f, ZC), RaioTubo, Amarelo, false);
 		M->Tubo(AMundoFlor::U(22.65f, 1.1f, ZC), AMundoFlor::U(23.85f, 1.9f, ZC), RaioTubo, Amarelo, false);
 	}
-	// Guarda-corpo nas bordas laterais da plataforma (onde nao tem escada nem parede). No lado oeste, entre a escada e a
-	// face, fica a boca da rampa dos carrinhos (DOCA_RAMPA_Z_TOPO0..1) e, depois dela, o guarda-corpo do lance 1 (Rampa()).
+	// Guarda-corpo nas bordas laterais da plataforma (onde nao tem escada nem parede).
 	struct FDocaTrechoGuarda { float X, Z0, Z1; };
-	const FDocaTrechoGuarda Guardas[] = { { DOCA_X0 + 0.05f, DOCA_FUNDO_Z, EZ0 }, { DOCA_X0 + 0.05f, EZ1, DOCA_RAMPA_Z_TOPO0 }, { DOCA_X1 - 0.05f, ZParede1, DOCA_FACE_Z - 0.4f } };
+	const FDocaTrechoGuarda Guardas[] = { { DOCA_X0 + 0.05f, DOCA_FUNDO_Z, EZ0 }, { DOCA_X0 + 0.05f, EZ1, DOCA_FACE_Z - 0.4f }, { DOCA_X1 - 0.05f, ZParede1, DOCA_FACE_Z - 0.4f } };
 	for (const FDocaTrechoGuarda& G : Guardas)
 	{
 		for (const float Y : { DOCA_ALTURA + 0.5f, DOCA_ALTURA + 1.0f })
@@ -2990,229 +2959,12 @@ void ADoca::Plataforma()
 			M->Tubo(AMundoFlor::U(G.X, DOCA_ALTURA, Z), AMundoFlor::U(G.X, DOCA_ALTURA + 1.0f, Z), RaioTubo, Amarelo, true);
 		}
 	}
-	// Balizadores (postes amarelos com faixas pretas) nas quinas e entre as baias. O da quina oeste foi para a frente da
-	// face (a rampa ocupa a quina); a ponta norte da rampa ganha o dela em Rampa().
-	for (const float X : { DOCA_X0 + 0.4f, DOCA_MEIO_X, DOCA_X1 + 0.4f })
+	// Balizadores (postes amarelos com faixas pretas) nas quinas e entre as baias.
+	for (const float X : { DOCA_X0 - 0.4f, DOCA_MEIO_X, DOCA_X1 + 0.4f })
 	{
 		Solido(Amarelo, X, 0.5f, DOCA_FACE_Z + 0.4f, 0.2f, 1.0f, 0.2f, FRotator::ZeroRotator, true, true, 1);
 		for (const float Y : { 0.55f, 0.85f })
 			Solido(Preto, X, Y, DOCA_FACE_Z + 0.4f, 0.205f, 0.1f, 0.205f, FRotator::ZeroRotator, false, false, 1);
-	}
-}
-
-// ======================= doca: rampa dos carrinhos de flores (agente LOGISTICA) =======================
-
-namespace
-{
-	/** Malha da rampa em cm: vertices, triangulos e normais chapadas por face. */
-	struct FDocaRampaMalha
-	{
-		TArray<FVector> V;
-		TArray<int32> T;
-		TArray<FVector> N;
-	};
-
-	/** Quadrilatero A, B, C, D (em volta, cm) com a face para o lado Fora (a ordem dos cantos tanto faz). */
-	void DocaRampaQuad(FDocaRampaMalha& G, const FVector& A, const FVector& B, const FVector& C, const FVector& D, const FVector& Fora)
-	{
-		FVector Nn = FVector::CrossProduct(B - A, C - A).GetSafeNormal();
-		const bool bContra = FVector::DotProduct(Nn, Fora) < 0.f;
-		if (bContra) Nn = -Nn;
-		const int32 I = G.V.Num();
-		G.V.Append({ A, B, C, D });
-		G.N.Append({ Nn, Nn, Nn, Nn });
-		// Na Unreal a face da frente tem (B - A) x (C - A) contra a normal (mesma regra do FBuqueGeo).
-		if (bContra) G.T.Append({ I, I + 1, I + 2, I, I + 2, I + 3 });
-		else G.T.Append({ I, I + 2, I + 1, I, I + 3, I + 2 });
-	}
-
-	/**
-	 * Bloco de concreto (metros Unity): x de X0 a X1, z de Z0 a Z1, piso em Y0 (em Z0) e Y1 (em Z1), base em YBase.
-	 * Faces de cima, dos lados e das pontas (a de baixo fica enterrada). bSoTopo: so a face de cima.
-	 */
-	void DocaRampaBloco(FDocaRampaMalha& G, float X0, float X1, float Z0, float Z1, float Y0, float Y1, float YBase, bool bSoTopo = false)
-	{
-		const FVector T00 = AMundoFlor::U(X0, Y0, Z0), T10 = AMundoFlor::U(X1, Y0, Z0), T01 = AMundoFlor::U(X0, Y1, Z1), T11 = AMundoFlor::U(X1, Y1, Z1);
-		DocaRampaQuad(G, T00, T10, T11, T01, FVector::UpVector);
-		if (bSoTopo) return;
-		const FVector B00 = AMundoFlor::U(X0, YBase, Z0), B10 = AMundoFlor::U(X1, YBase, Z0), B01 = AMundoFlor::U(X0, YBase, Z1), B11 = AMundoFlor::U(X1, YBase, Z1);
-		DocaRampaQuad(G, B00, B01, T01, T00, FVector(0.f, -1.f, 0.f));     // lado x0 (Unity -x = Unreal -Y)
-		DocaRampaQuad(G, B10, T10, T11, B11, FVector(0.f, 1.f, 0.f));      // lado x1
-		if (Y0 > YBase + 0.001f) DocaRampaQuad(G, B00, T00, T10, B10, FVector(-1.f, 0.f, 0.f));   // ponta z0 (Unreal -X)
-		if (Y1 > YBase + 0.001f) DocaRampaQuad(G, B01, B11, T11, T01, FVector(1.f, 0.f, 0.f));    // ponta z1
-	}
-
-	/** Piso do lance 1 (desce para o norte) e do lance 2 (sobe para o norte) em z (m). */
-	float DocaRampaY1(float Z) { return DOCA_ALTURA - DOCA_RAMPA_Y_MEIO * FMath::Clamp((Z - DOCA_RAMPA_Z_TOPO1) / DOCA_RAMPA_COMP, 0.f, 1.f); }
-	float DocaRampaY2(float Z) { return DOCA_RAMPA_Y_MEIO * FMath::Clamp((Z - DOCA_RAMPA_Z_TOPO1) / DOCA_RAMPA_COMP, 0.f, 1.f); }
-
-	/** Piso tatil de alerta (NBR 16537): faixa amarela com domos, centrada em ZC, de X0 a X1, sobre o piso em Y (m). */
-	void DocaRampaTatil(AMundoFlor* Mundo, UMaterialInterface* Mat, float X0, float X1, float ZC, float Y)
-	{
-		Mundo->Grupo(Mundo->MalhaBasica(0), Mat, TEXT("doca"), false, false)->AddInstance(FTransform(FRotator::ZeroRotator,
-			AMundoFlor::U((X0 + X1) * 0.5f, Y + 0.004f, ZC), AMundoFlor::UT(X1 - X0, 0.008f, DOCA_RAMPA_TATIL)));
-		UInstancedStaticMeshComponent* Domos = Mundo->Grupo(Mundo->MalhaBasica(1), Mat, TEXT("doca-tatil"), false, false);
-		const float Meia = DOCA_RAMPA_TATIL * 0.5f;
-		for (float DX = X0 + 0.04f; DX < X1 - 0.02f; DX += DOCA_RAMPA_TATIL_PASSO)
-			for (float DZ = ZC - Meia + 0.04f; DZ < ZC + Meia - 0.02f; DZ += DOCA_RAMPA_TATIL_PASSO)
-				Domos->AddInstance(FTransform(FRotator::ZeroRotator, AMundoFlor::U(DX, Y + 0.0105f, DZ), FVector(0.025f, 0.025f, 0.005f)));
-	}
-}
-
-void ADoca::Rampa()
-{
-	UMaterialInterface* Concreto = M->Cor(TEXT("#bdb6aa"), 0.9f);
-	UMaterialInterface* PisoRampa = M->Chao(TEXT("concreto_cor"), 2.f, AMundoFlor::HexCor(TEXT("#cfc8bb")));
-	UMaterialInterface* Amarelo = M->Cor(TEXT("#f2c200"), 0.55f);
-	UMaterialInterface* Preto = M->Cor(TEXT("#1c1c1c"), 0.6f);
-	UMaterialInterface* Faixa = M->Cor(TEXT("#5b5750"), 0.95f);
-	UMaterialInterface* Verde = M->Cor(TEXT("#2f7a3a"), 0.6f);
-	UMaterialInterface* Branco = M->Cor(TEXT("#f4f4ee"), 0.6f);
-	const float XO = DOCA_RAMPA_X_OESTE, XM = DOCA_RAMPA_X_MEIO, XL = DOCA_X0;
-	const float ZT0 = DOCA_RAMPA_Z_TOPO0, ZT1 = DOCA_RAMPA_Z_TOPO1, ZV0 = DOCA_RAMPA_Z_VIRA0, ZV1 = DOCA_RAMPA_Z_VIRA1;
-	const float YA = DOCA_ALTURA, YM = DOCA_RAMPA_Y_MEIO, YB = DOCA_RAMPA_FUNDO;
-	const float GL = DOCA_RAMPA_GUIA, GA = DOCA_RAMPA_GUIA_ALT;
-	constexpr float Pele = 0.004f;   // m: piso vassourado logo acima do corpo (sem brigar no z-buffer)
-
-	// Corpo macico de concreto: patamar de cima, lance 1, patamar de retorno e lance 2. A colisao e a propria malha
-	// (piso inclinado continuo, sem degrau: o CharacterMovement sobe 4,3 graus com folga; WalkableFloorAngle = 50).
-	FDocaRampaMalha Corpo, Topo, Guias;
-	DocaRampaBloco(Corpo, XM, XL, ZT0, ZT1, YA, YA, YB);
-	DocaRampaBloco(Corpo, XM, XL, ZT1, ZV0, YA, YM, YB);
-	DocaRampaBloco(Corpo, XO, XL, ZV0, ZV1, YM, YM, YB);
-	DocaRampaBloco(Corpo, XO, XM, ZT1, ZV0, 0.f, YM, YB);
-	M->Procedural(Corpo.V, Corpo.T, Corpo.N, Concreto, true, true);
-	DocaRampaBloco(Topo, XM, XL, ZT0, ZT1, YA + Pele, YA + Pele, YB, true);
-	DocaRampaBloco(Topo, XM, XL, ZT1, ZV0, YA + Pele, YM + Pele, YB, true);
-	DocaRampaBloco(Topo, XO, XL, ZV0, ZV1, YM + Pele, YM + Pele, YB, true);
-	DocaRampaBloco(Topo, XO, XM, ZT1, ZV0, Pele, YM + Pele, YB, true);
-	M->Procedural(Topo.V, Topo.T, Topo.N, PisoRampa, false, false);
-
-	// Guias de balizamento amarelas (15 cm, servem de rodape: a roda do carrinho nao escapa) onde nao ha parede.
-	DocaRampaBloco(Guias, XL - GL, XL, ZT1, ZV0, YA + GA, YM + GA, YM - 0.02f);          // lance 1, leste
-	DocaRampaBloco(Guias, XM, XM + GL, ZT1, ZV0, YA + GA, YM + GA, YM - 0.02f);          // lance 1, oeste (queda para o lance 2)
-	DocaRampaBloco(Guias, XM, XM + GL, ZT0, ZT1, YA + GA, YA + GA, YA - 0.02f);          // patamar de cima, oeste
-	DocaRampaBloco(Guias, XM + GL, XL, ZT0, ZT0 + GL, YA + GA, YA + GA, YA - 0.02f);     // patamar de cima, sul (escada)
-	DocaRampaBloco(Guias, XL - GL, XL, ZV0, ZV1, YM + GA, YM + GA, YM - 0.02f);          // retorno, leste
-	DocaRampaBloco(Guias, XO, XL - GL, ZV1 - GL, ZV1, YM + GA, YM + GA, YM - 0.02f);     // retorno, norte
-	DocaRampaBloco(Guias, XO, XO + GL, ZV0, ZV1 - GL, YM + GA, YM + GA, YM - 0.02f);     // retorno, oeste
-	DocaRampaBloco(Guias, XO, XO + GL, ZT1, ZV0, GA, YM + GA, -0.02f);                   // lance 2, oeste
-	M->Procedural(Guias.V, Guias.T, Guias.N, Amarelo, true, false);
-
-	// Faixas antiderrapantes (ranhuras escuras) a cada 40 cm nos dois lances.
-	const float Ang = FMath::RadiansToDegrees(FMath::Atan2(YM, DOCA_RAMPA_COMP));
-	for (float ZF = ZT1 + DOCA_RAMPA_FAIXA_PASSO * 0.5f; ZF < ZV0; ZF += DOCA_RAMPA_FAIXA_PASSO)
-	{
-		Solido(Faixa, (XM + XL) * 0.5f, DocaRampaY1(ZF) + Pele + 0.002f, ZF, XL - XM - 2.f * GL, 0.004f, DOCA_RAMPA_FAIXA_LARG, FRotator(-Ang, 0.f, 0.f), false, false);
-		Solido(Faixa, (XO + GL + XM) * 0.5f, DocaRampaY2(ZF) + Pele + 0.002f, ZF, XM - XO - GL, 0.004f, DOCA_RAMPA_FAIXA_LARG, FRotator(Ang, 0.f, 0.f), false, false);
-	}
-
-	// Piso tatil de alerta antes e depois de cada lance (afastado 32 cm da mudanca de plano).
-	const float DT = DOCA_RAMPA_TATIL_AFASTA + DOCA_RAMPA_TATIL * 0.5f;
-	DocaRampaTatil(M, Amarelo, XM + GL, XL - GL, ZT1 - DT, YA + Pele);
-	DocaRampaTatil(M, Amarelo, XO + GL, XL - GL, ZV0 + DT, YM + Pele);
-	DocaRampaTatil(M, Amarelo, XO + GL, XM, ZT1 - DT, 0.024f);
-
-	// Corrimao duplo dos dois lados de cada lance; guarda-corpo de 1,10 m onde ha queda. Volta de fora: lance 1 (leste),
-	// retorno e lance 2 (oeste) sem emenda; de dentro: sul e oeste do patamar de cima e oeste do lance 1; lance 2 do
-	// lado da parede do lance 1: so corrimao.
-	RampaCorrimao({ FVector(XL - 0.05f, YA, ZT1), FVector(XL - 0.05f, YM, ZV0), FVector(XL - 0.05f, YM, ZV1 - 0.05f),
-		FVector(XO + 0.05f, YM, ZV1 - 0.05f), FVector(XO + 0.05f, YM, ZV0), FVector(XO + 0.05f, 0.f, ZT1) }, 1.f, true, 0.f, DOCA_RAMPA_PROLONGA);
-	RampaCorrimao({ FVector(XL - 0.05f, YA, ZT0 + 0.05f), FVector(XM + 0.05f, YA, ZT0 + 0.05f), FVector(XM + 0.05f, YA, ZT1),
-		FVector(XM + 0.05f, YM, ZV0) }, -1.f, true, 0.f, DOCA_RAMPA_PROLONGA);
-	RampaCorrimao({ FVector(XM - 0.05f, YM, ZV0), FVector(XM - 0.05f, 0.f, ZT1) }, -1.f, false, DOCA_RAMPA_PROLONGA, DOCA_RAMPA_PROLONGA);
-
-	// Balizador na ponta norte (lado do patio dos caminhoes).
-	const float XB = XL + 0.35f, ZB = ZV1 + 0.35f;
-	Solido(Amarelo, XB, 0.5f, ZB, 0.2f, 1.0f, 0.2f, FRotator::ZeroRotator, true, true, 1);
-	for (const float YF : { 0.55f, 0.85f })
-		Solido(Preto, XB, YF, ZB, 0.205f, 0.1f, 0.205f, FRotator::ZeroRotator, false, false, 1);
-
-	// Sinalizacao: placa no guarda-corpo do patamar de cima (le quem chega da plataforma), seta pintada na plataforma
-	// apontando a boca da rampa e setas no pe da rampa para as estufas (1 2 3 pelo passeio, 4 5 6 pela rua de servico).
-	const float XPlaca = (XM + XL) * 0.5f, ZPlaca = ZT0 + 0.08f, YPlaca = YA + 0.8f;
-	Solido(Verde, XPlaca, YPlaca, ZPlaca, 1.0f, 0.34f, 0.02f, FRotator::ZeroRotator, false, false);
-	M->Texto(TEXT("RAMPA  7,5%"), AMundoFlor::U(XPlaca, YPlaca + 0.06f, ZPlaca + 0.015f), 0.f, 9.f, FColor::White);
-	M->Texto(TEXT("CARRINHOS DE FLORES"), AMundoFlor::U(XPlaca, YPlaca - 0.07f, ZPlaca + 0.015f), 0.f, 5.5f, FColor::White);
-	SetaPintada(XL + 1.7f, (ZT0 + ZT1) * 0.5f, -90.f, Amarelo, YA + 0.006f);
-	TextoChao(TEXT("RAMPA"), XL + 1.7f, ZT1 + 0.45f, 90.f, 40.f, FColor(242, 194, 0), YA + 0.01f);
-	SetaPintada(18.f, -22.4f, -90.f, Branco);
-	TextoChao(TEXT("ESTUFAS 1 2 3"), 18.f, -23.45f, 90.f, 32.f, FColor::White);
-	SetaPintada((XO + XM) * 0.5f, ZT0 - 0.55f, 180.f, Branco);
-	TextoChao(TEXT("ESTUFAS\n4 5 6"), (XO + XM) * 0.5f, ZT1 - 1.4f, 0.f, 26.f, FColor::White);
-}
-
-void ADoca::RampaCorrimao(const TArray<FVector>& Pontos, float Lado, bool bGuarda, float ProlongaIni, float ProlongaFim)
-{
-	const int32 NP = Pontos.Num();
-	if (NP < 2 || !M) return;
-	UMaterialInterface* Amarelo = M->Cor(TEXT("#f2c200"), 0.55f);
-	// Normal para dentro de cada trecho (plano x-z) e, nos vertices, a meia-esquadria (o corrimao afastado faz a quina).
-	TArray<FVector2D> Dentro;
-	for (int32 i = 0; i + 1 < NP; i++)
-	{
-		const FVector2D Dir = FVector2D(Pontos[i + 1].X - Pontos[i].X, Pontos[i + 1].Z - Pontos[i].Z).GetSafeNormal();
-		Dentro.Add(FVector2D(-Dir.Y, Dir.X) * Lado);
-	}
-	TArray<FVector> Linha;
-	for (int32 i = 0; i < NP; i++)
-	{
-		const FVector2D& NA = Dentro[FMath::Max(0, i - 1)];
-		const FVector2D& NB = Dentro[FMath::Min(i, NP - 2)];
-		const FVector2D Meio = (NA + NB).GetSafeNormal();
-		const double Cosseno = FMath::Max(0.3, FVector2D::DotProduct(Meio, NB));
-		const FVector2D Desvio = Meio * (DOCA_RAMPA_CORR_AFASTA / Cosseno);
-		Linha.Add(FVector(Pontos[i].X + Desvio.X, Pontos[i].Y, Pontos[i].Z + Desvio.Y));
-	}
-	// Prolongamentos retos de 30 cm (sem poste) no comeco e no fim, com a ponta virada para baixo.
-	auto Alem = [](const FVector& De, const FVector& Ate, float Metros)
-	{
-		const FVector2D Sentido = FVector2D(Ate.X - De.X, Ate.Z - De.Z).GetSafeNormal();
-		return FVector(Ate.X + Sentido.X * Metros, Ate.Y, Ate.Z + Sentido.Y * Metros);
-	};
-	if (ProlongaIni > 0.f) Linha.Insert(Alem(Linha[1], Linha[0], ProlongaIni), 0);
-	if (ProlongaFim > 0.f) Linha.Add(Alem(Linha[Linha.Num() - 2], Linha.Last(), ProlongaFim));
-	auto Cm = [](const FVector& Ponto, float Alt) { return AMundoFlor::U(Ponto.X, Ponto.Y + Alt, Ponto.Z); };
-	for (const float AltC : DOCA_RAMPA_CORRIMAO)
-	{
-		for (int32 i = 0; i + 1 < Linha.Num(); i++) M->Tubo(Cm(Linha[i], AltC), Cm(Linha[i + 1], AltC), DOCA_RAMPA_CORR_R, Amarelo, false);
-		M->Tubo(Cm(Linha[0], AltC), Cm(Linha[0], AltC - 0.1f), DOCA_RAMPA_CORR_R, Amarelo, false);
-		M->Tubo(Cm(Linha.Last(), AltC), Cm(Linha.Last(), AltC - 0.1f), DOCA_RAMPA_CORR_R, Amarelo, false);
-	}
-	// Postes com colisao a cada 1,5 m no maximo, suportes curtos ate os corrimaos e, no guarda-corpo, corrimao de cima,
-	// travessa e a parede invisivel (o carrinho e o jogador nao passam entre os postes).
-	const float AltPoste = bGuarda ? DOCA_RAMPA_GUARDA : DOCA_RAMPA_CORRIMAO[0];
-	for (int32 i = 0; i + 1 < NP; i++)
-	{
-		const FVector& PA = Pontos[i];
-		const FVector& PB = Pontos[i + 1];
-		const float Comp = static_cast<float>(FVector2D(PB.X - PA.X, PB.Z - PA.Z).Size());
-		const int32 NPostes = FMath::Max(1, FMath::CeilToInt(Comp / DOCA_RAMPA_POSTE));
-		const FVector2D Suporte = Dentro[i] * DOCA_RAMPA_CORR_AFASTA;
-		for (int32 k = (i == 0 ? 0 : 1); k <= NPostes; k++)
-		{
-			const FVector P = FMath::Lerp(PA, PB, static_cast<float>(k) / NPostes);
-			M->Tubo(Cm(P, 0.f), Cm(P, AltPoste), DOCA_RAMPA_POSTE_R, Amarelo, true);
-			for (const float AltC : DOCA_RAMPA_CORRIMAO)
-				M->Tubo(Cm(P, AltC), Cm(FVector(P.X + Suporte.X, P.Y, P.Z + Suporte.Y), AltC), 0.012f, Amarelo, false);
-		}
-		if (!bGuarda) continue;
-		for (const float AltG : { DOCA_RAMPA_GUARDA, DOCA_RAMPA_TRAVESSA })
-			M->Tubo(Cm(PA, AltG), Cm(PB, AltG), DOCA_RAMPA_POSTE_R, Amarelo, false);
-		const FVector CA = Cm(PA, 0.f), CB = Cm(PB, 0.f);
-		const float MeiaAlt = DOCA_RAMPA_GUARDA * 50.f;
-		UBoxComponent* Barreira = NewObject<UBoxComponent>(this);
-		Barreira->SetupAttachment(RootComponent);
-		Barreira->SetMobility(EComponentMobility::Static);
-		Barreira->SetBoxExtent(FVector(FVector::Dist(CA, CB) * 0.5, DOCA_RAMPA_BARREIRA, MeiaAlt));
-		Barreira->SetRelativeLocationAndRotation((CA + CB) * 0.5 + FVector(0.f, 0.f, MeiaAlt), (CB - CA).Rotation());
-		Barreira->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-		Barreira->SetCollisionObjectType(ECC_WorldStatic);
-		Barreira->SetCollisionResponseToAllChannels(ECR_Ignore);
-		Barreira->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
-		Barreira->SetHiddenInGame(true);
-		Barreira->RegisterComponent();
-		RampaBarreiras.Add(Barreira);
 	}
 }
 
@@ -3510,8 +3262,7 @@ void ADoca::Iluminacao()
 	// Postes do patio (8 m) com projetores LED mirando o patio: so a noite, sem sombra. O primeiro e o poste antigo
 	// perto da cerca; o segundo cobre a saida; o terceiro, do lado do cascalho, cobre o recuo das baias.
 	struct FDocaPoste { float X, Z, Lado, AlvoX, AlvoZ; };
-	// O terceiro estava em (20,7; -14), onde agora fica o patamar de retorno da rampa: foi 3,6 m para o norte.
-	const FDocaPoste Postes[] = { { 47.3f, -12.f, -1.f, 37.f, -6.f }, { 47.3f, 4.f, -1.f, 36.f, 8.f }, { 21.2f, -10.4f, 1.f, 30.f, -6.f } };
+	const FDocaPoste Postes[] = { { 47.3f, -12.f, -1.f, 37.f, -6.f }, { 47.3f, 4.f, -1.f, 36.f, 8.f }, { 20.7f, -14.f, 1.f, 30.f, -6.f } };
 	const FLinearColor Cor4000K(1.f, 0.88f, 0.76f);
 	for (const FDocaPoste& P : Postes)
 	{
@@ -3564,23 +3315,40 @@ void ADoca::PosProcesso()
 
 void ADoca::Expositor()
 {
-	// Os racks de enfeite (vasos de mentira que apareciam conforme os prontos da estufa) sairam: os carrinhos de flores
-	// agora sao de verdade (Carrinho.cpp, agente LOGISTICA) e nascem nestas marcas. Carrinho deixado na plataforma =
-	// vasos para o atacado (o caminhao leva esses primeiro). ExpoVasos fica vazio (AtualizarExpositor nao faz nada).
-	UMaterialInterface* Amarelo = M->Cor(TEXT("#f2c200"), 0.6f);
-	const float YMarca = DOCA_ALTURA + 0.004f, Linha = 0.05f;
-	const float MeiaC = CarrinhoPlanta::Comprimento * 0.5f + 0.1f, MeiaL = CarrinhoPlanta::Largura * 0.5f + 0.08f;
-	const float Z = CarrinhoPlanta::PlataformaZ;
-	for (const float X : CarrinhoPlanta::PlataformaX)
-		for (const float Lado : { -1.f, 1.f })
+	UMaterialInterface* Metal = M->Cor(TEXT("#a3aab0"), 0.45f, 0.7f);
+	UMaterialInterface* Rodinha = M->Cor(TEXT("#1a1a1a"), 0.9f);
+	// Seis carrinhos de flores na plataforma (os prontos esperando o atacado), com colisao para a mira.
+	ExpoArmacao = M->Grupo(M->MalhaBasica(0), Metal, TEXT("doca-rack-expo"), true, false);
+	UInstancedStaticMeshComponent* Rodinhas = M->Grupo(M->MalhaBasica(0), Rodinha, TEXT("doca-rack-expo"), false, false);
+	for (int32 r = 0; r < DOCA_EXPO_RACKS; r++)
+		DocaArmacaoRack(ExpoArmacao, Rodinhas, FTransform(AMundoFlor::U(DOCA_EXPO_X[r], DOCA_ALTURA, DOCA_EXPO_Z)));
+	// Vasos de enfeite (flores mais vendidas): aparecem conforme os vasos prontos da estufa.
+	TArray<UStaticMesh*> Malhas;
+	for (const TCHAR* Nome : DOCA_FLORES_EXPO)
+		if (UStaticMesh* Ma = M->MalhaPlanta(Nome)) Malhas.Add(Ma);
+	for (UStaticMesh* Ma : Malhas)
+	{
+		UInstancedStaticMeshComponent* G = NewObject<UInstancedStaticMeshComponent>(this);
+		G->SetMobility(EComponentMobility::Static);
+		G->SetupAttachment(RootComponent);
+		G->SetStaticMesh(Ma);
+		G->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		G->SetCastShadow(false);
+		G->SetNumCustomDataFloats(1);
+		G->RegisterComponent();
+		ExpoGrupos.Add(G);
+	}
+	if (ExpoGrupos.Num() == 0) return;
+	for (int32 r = 0; r < DOCA_EXPO_RACKS; r++)
+		for (int32 j = 0; j < DOCA_VASOS_RACK; j++)
 		{
-			M->Piso(X + Lado * MeiaL, Z, Linha, 2.f * MeiaC, Amarelo, YMarca);
-			M->Piso(X, Z + Lado * MeiaC, 2.f * MeiaL + Linha, Linha, Amarelo, YMarca);
+			FDocaVasoExpo V;
+			V.Grupo = (r * 3 + (j / 10) * 2 + (j % 10) / 5) % ExpoGrupos.Num();
+			V.Lugar = FTransform(FRotator(0.f, float(((r * DOCA_VASOS_RACK + j) * 53) % 360), 0.f),
+				AMundoFlor::U(DOCA_EXPO_X[r], DOCA_ALTURA, DOCA_EXPO_Z) + DocaPosNoRack(j), FVector(DocaEscalaVaso(Malhas[V.Grupo])));
+			V.Inst = ExpoGrupos[V.Grupo]->AddInstance(FTransform(V.Lugar.GetRotation(), V.Lugar.GetLocation(), FVector(0.001f)));
+			ExpoVasos.Add(V);
 		}
-	const float XOeste = (CarrinhoPlanta::PlataformaX[0] + CarrinhoPlanta::PlataformaX[2]) * 0.5f;
-	const float XLeste = (CarrinhoPlanta::PlataformaX[3] + CarrinhoPlanta::PlataformaX[5]) * 0.5f;
-	for (const float XT : { XOeste, XLeste })
-		TextoChao(TEXT("ATACADO"), XT, Z + MeiaC + 0.35f, 0.f, 34.f, FColor(242, 194, 0), DOCA_ALTURA + 0.01f);
 }
 
 void ADoca::CriarPaleteira()

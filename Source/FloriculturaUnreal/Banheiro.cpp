@@ -24,7 +24,6 @@ namespace
 {
 	// ---------- planta (metros Unity: x direita, y cima, z frente/rua) ----------
 	constexpr float BAN_PAREDE = 0.2f, BAN_REV = 0.015f;                    // parede de alvenaria e revestimento (lambri/papel)
-	constexpr float BAN_VASINHO_FURO = 1.3f, BAN_VASINHO_ALT = 12.3f;       // vasinho de barro da bancada: furo do gargalo e boca (cm)
 	constexpr float BAN_XI0 = BanheiroPlanta::X0 + BAN_PAREDE, BAN_XI1 = BanheiroPlanta::X1 - BAN_PAREDE;   // -2,4 / -0,5
 	constexpr float BAN_ZI0 = BanheiroPlanta::Z0 + BAN_PAREDE, BAN_ZI1 = BanheiroPlanta::Z1;               // -6,3 / -4,1
 	constexpr float BAN_FX0 = BAN_XI0 + BAN_REV, BAN_FX1 = BAN_XI1 - BAN_REV;   // faces acabadas das paredes
@@ -633,16 +632,11 @@ namespace
 		const FVector Fundo = BanU(BAN_ORQ_X, BAN_PIA_Y, BAN_ORQ_Z);
 		BanTorno(G, Mt.Barro, FTransform(Fundo), { FVector2D(0.f, 0.f), FVector2D(3.f, 0.f), FVector2D(4.4f, 3.f), FVector2D(4.6f, 6.f), FVector2D(3.4f, 9.5f),
 			FVector2D(1.8f, 11.5f), FVector2D(2.2f, 12.3f), FVector2D(1.5f, 12.3f), FVector2D(1.3f, 11.f), FVector2D(0.f, 11.f) }, 24, 40.f);
-		// Furo do gargalo (raio 1,3 cm ate a boca): as hastes saem por ele, nao pela parede de barro.
-		HastesCorte::FRecipienteHaste Gargalo;
-		Gargalo.Centro = Fundo;
-		Gargalo.RaioFundo = Gargalo.RaioBoca = BAN_VASINHO_FURO;
-		Gargalo.Altura = BAN_VASINHO_ALT;
 		TArray<HastesCorte::FHastePosta> Postas;
-		if (HastesCorte::Leque(TEXT("alstroemeria"), Fundo + FVector(0.f, 0.f, 2.f), 30.f, 1.4f, 3, 91, 18.f, 0.2f, Postas, &Gargalo))
+		if (HastesCorte::Leque(TEXT("alstroemeria"), Fundo + FVector(0.f, 0.f, 2.f), 30.f, 1.4f, 3, 91, 18.f, 0.2f, Postas))
 			for (const HastesCorte::FHastePosta& Pp : Postas) G.Instancia(Pp.Malha, Pp.Xf);
 		Postas.Reset();
-		if (HastesCorte::Leque(TEXT("gipsofila"), Fundo + FVector(0.f, 0.f, 2.f), 26.f, 1.4f, 2, 92, 24.f, 0.f, Postas, &Gargalo))
+		if (HastesCorte::Leque(TEXT("gipsofila"), Fundo + FVector(0.f, 0.f, 2.f), 26.f, 1.4f, 2, 92, 24.f, 0.f, Postas))
 			for (const HastesCorte::FHastePosta& Pp : Postas) G.Instancia(Pp.Malha, Pp.Xf);
 	}
 

@@ -31,8 +31,6 @@ class APrecos;
 class ABanheiro;
 class AApresentacao;
 class ACrescimento;
-class ACarrinhos;
-class AIrrigacaoManual;
 struct FFlorCartao;
 class UAudioComponent;
 class USoundBase;
@@ -83,7 +81,7 @@ struct FFlorStatus
 };
 
 /** Onde um vaso esta agora. */
-enum class EOndeVaso : uint8 { Bancada, Vitrine, Jogador, Cliente, Fora, Carrinho };   // Carrinho: carrinho de flores (Carrinho.h)
+enum class EOndeVaso : uint8 { Bancada, Vitrine, Jogador, Cliente, Fora };
 
 /** Um vaso vivo: o modelo da planta (regra 02 da Unity) e a instancia que o desenha. */
 struct FVaso
@@ -150,11 +148,6 @@ class FLORICULTURAUNREAL_API AMundoFlor : public AActor
 	friend class AApresentacao;
 	// Temporizador de crescimento (Crescimento.cpp, agente CULTIVO/UI): le vasos/lugares, EscalaEstagio e simula as horas.
 	friend class ACrescimento;
-	// Carrinhos de flores (Carrinho.cpp, agente LOGISTICA): tira e poe vasos (Slots, VasoNaMao, NovoVaso, MostrarVaso),
-	// le Vendavel/Estagio/EscalaEstagio/Murcha/Preco e rega (LitrosHoje).
-	friend class ACarrinhos;
-	// Irrigacao manual (IrrigacaoManual.cpp, agente IRRIGACAO MANUAL): registro por fileira e botoeira por estufa; le e rega os vasos.
-	friend class AIrrigacaoManual;
 
 public:
 	AMundoFlor();
@@ -322,12 +315,6 @@ public:
 	/** Temporizador de crescimento: previsao, aneis sobre os vasos e aviso de lote pronto (Crescimento.h). Teste nullptr. */
 	UPROPERTY()
 	ACrescimento* Crescimento = nullptr;
-	/** Carrinhos de flores empurraveis (Carrinho.h, agente LOGISTICA): criado antes do Carregar; teste nullptr. */
-	UPROPERTY()
-	ACarrinhos* Carrinhos = nullptr;
-	/** Irrigacao manual: registro de gotejo em cada fileira e botoeira "REGAR TUDO" na porta de cada estufa (IrrigacaoManual.h). Teste nullptr. */
-	UPROPERTY()
-	AIrrigacaoManual* IrrigacaoManual = nullptr;
 	TArray<FEstufaInfo> EstufasInfo;
 
 	// ---------- apresentacao e passo a passo (Apresentacao.cpp, Assistente.cpp; vao no FlorSave) ----------
@@ -409,15 +396,6 @@ private:
 	mutable TArray<int32> CacheEstufaBico;       // estufa de cada bico
 	mutable int32 CacheModulosN = -1, CacheEstufasModN = -1, CacheBicosN = -1, CacheEstufasBicoN = -1;
 	void SincronizarIrrigacao();
-	// ---------- vaso cheio das mudas (PotesMuda.cpp): a planta encolhe com o estagio, o vaso nao ----------
-	UPROPERTY()
-	TArray<UInstancedStaticMeshComponent*> GruposPote;   // um por cor de vaso + a terra (kit, sem colisao)
-	TArray<int32> PoteCorpo;                             // instancia do vaso cheio de cada vaso (INDEX_NONE = sem)
-	TArray<int32> PoteTerra;
-	TArray<uint8> PoteCor;
-	/** cm que a planta menor que adulta sobe para a terra da malha ficar na terra do vaso cheio (0 adulta/fora do lugar). */
-	float AlturaMuda(const FVaso& V) const;
-	void AtualizarPote(int32 Id);
 	bool bAtendente = false;
 	float TempoAtendente = 0.f;
 	int32 VasoNaMao = INDEX_NONE;

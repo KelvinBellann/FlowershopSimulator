@@ -1,7 +1,6 @@
 // Hastes de corte realistas (malhas do gerador): busca da malha por forma e cor, leque do balde, grupos de
 // instancias e as flores na mao dos clientes. Ver HastesCorte.h.
 #include "HastesCorte.h"
-#include "HastesEnvelope.h"
 #include "BuqueCatalogo.h"
 #include "MundoFlor.h"
 #include "Components/StaticMeshComponent.h"
@@ -19,16 +18,6 @@ namespace
 	constexpr float HC_DOIS_PI = 2.f * UE_PI;
 	constexpr float HC_ESCALA_MIN = 0.45f;           // haste nunca encolhe mais que isso para caber
 	constexpr float HC_INCLINACAO_MAX = 60.f;        // graus
-	// Encaixe no recipiente (EncaixarNoRecipiente): folgas, tentativas e quanto o pe pode subir.
-	constexpr float HC_REC_FOLGA = 0.2f;             // cm entre a folha e a parede de dentro
-	constexpr float HC_REC_BORDA = 0.5f;             // cm: o que passa ao menos isso abaixo da borda conta
-	constexpr int32 HC_REC_GIROS = 8;                // giros em volta do talo
-	constexpr int32 HC_REC_PASSOS_INC = 8;           // a inclinacao cai ate 0 em tantos passos
-	constexpr float HC_REC_PUXA = 0.3f;              // pe puxado para o meio: fica a esta fracao da distancia
-	constexpr int32 HC_REC_SUBIDAS = 4;              // pe sobe ate tantas vezes HC_REC_SUBIDA...
-	constexpr float HC_REC_SUBIDA = 3.f;             // ...cm
-	constexpr float HC_REC_SUBIDA_MAX = 0.4f;        // fracao da altura do recipiente (o pe nunca aparece)
-	constexpr float HC_REC_ESCALAS[] = { 1.f, 0.92f, 0.85f };   // por ultimo, haste um pouco menor (folhas menores)
 
 	// Malhas que nao sao do catalogo (cores da vitrine e da loja, lavanda dos baldes da calcada).
 	// Mesmos Ids/cores de gerador/Hastes.cs (ITENS_HASTE, extra = true).
@@ -147,93 +136,8 @@ int32 HastesCorte::SortearVariante(FRandomStream& R, float Botoes)
 	return U < Botoes + (1.f - Botoes) * 0.55f ? 0 : 1;
 }
 
-float HastesCorte::InvasaoNoRecipiente(const UStaticMesh* Malha, const FTransform& Xf, const FRecipienteHaste& Rec)
-{
-	const FHasteEnvelope* Env = (Malha && Rec.Altura > 0.f) ? HastesEnvelope::Achar(Malha->GetName()) : nullptr;
-	if (!Env) return -1.f;
-	const float Escala = static_cast<float>(Xf.GetScale3D().Z);
-	const float Setor = 2.f * UE_PI / HastesEnvelope::NS;
-	float Pior = -1.e6f;
-	for (int32 b = 0; b < HastesEnvelope::NB; b++)
-	{
-		float RMax = 0.f;
-		for (int32 k = 0; k < HastesEnvelope::NS; k++) RMax = FMath::Max(RMax, Env->R[b * HastesEnvelope::NS + k]);
-		if (RMax <= 0.f) continue;
-		// Faixa toda acima da borda: nada a checar.
-		const FVector Meio = Xf.TransformPosition(FVector(0.f, 0.f, (b + 0.5f) * HastesEnvelope::PASSO));
-		if (Meio.Z - Rec.Centro.Z - (RMax + HastesEnvelope::PASSO) * Escala >= Rec.Altura) continue;
-		for (int32 k = 0; k < HastesEnvelope::NS; k++)
-		{
-			const float Raio = Env->R[b * HastesEnvelope::NS + k];
-			if (Raio <= 0.f) continue;
-			for (int32 a = 0; a < 3; a++)
-				for (int32 Borda = 0; Borda < 2; Borda++)
-				{
-					const float Ang = (k + 0.5f * a) * Setor;
-					const FVector P = Xf.TransformPosition(FVector(Raio * FMath::Cos(Ang), Raio * FMath::Sin(Ang), (b + Borda) * HastesEnvelope::PASSO));
-					const float Dz = static_cast<float>(P.Z - Rec.Centro.Z);
-					if (Dz >= Rec.Altura - HC_REC_BORDA) continue;
-					const float Dentro = FMath::Lerp(Rec.RaioFundo, Rec.RaioBoca, FMath::Clamp(Dz / Rec.Altura, 0.f, 1.f)) - HC_REC_FOLGA;
-					const float Dist = static_cast<float>(FVector2D(P.X - Rec.Centro.X, P.Y - Rec.Centro.Y).Size());
-					Pior = FMath::Max(Pior, Dist - Dentro);
-				}
-		}
-	}
-	return Pior;
-}
-
-FTransform HastesCorte::EncaixarNoRecipiente(const UStaticMesh* Malha, const FVector& Pe, const FVector& Eixo, float Giro, float Escala,
-	const FRecipienteHaste& Rec, float TopoMax)
-{
-	auto Montar = [](const FVector& P, const FVector& E, float G, float S)
-	{
-		return FTransform(FQuat::FindBetweenNormals(FVector::UpVector, E.GetSafeNormal()) * FQuat(FVector::UpVector, G), P, FVector(S));
-	};
-	const FTransform Original = Montar(Pe, Eixo, Giro, Escala);
-	if (!Malha || Rec.Altura <= 0.f || !HastesEnvelope::Achar(Malha->GetName())) return Original;
-	if (InvasaoNoRecipiente(Malha, Original, Rec) <= 0.f) return Original;
-	const FVector EixoN = Eixo.GetSafeNormal();
-	const float Inc0 = FMath::Acos(FMath::Clamp(static_cast<float>(EixoN.Z), -1.f, 1.f));
-	const FVector Plano(EixoN.X, EixoN.Y, 0.f);
-	const FVector Radial = Plano.IsNearlyZero() ? FVector(1.f, 0.f, 0.f) : Plano.GetSafeNormal();
-	float Melhor = 1.e9f;
-	FTransform MelhorXf = Original;
-	for (const float Fator : HC_REC_ESCALAS)
-		for (int32 Sobe = 0; Sobe <= HC_REC_SUBIDAS; Sobe++)
-			for (int32 Meio = 0; Meio < 2; Meio++)
-				for (int32 Passo = 0; Passo <= HC_REC_PASSOS_INC; Passo++)
-				{
-					const float Inc = Inc0 * (1.f - static_cast<float>(Passo) / HC_REC_PASSOS_INC);
-					const FVector E = FVector::UpVector * FMath::Cos(Inc) + Radial * FMath::Sin(Inc);
-					FVector P = Pe;
-					if (Meio == 1)
-					{
-						P.X = Rec.Centro.X + (Pe.X - Rec.Centro.X) * HC_REC_PUXA;
-						P.Y = Rec.Centro.Y + (Pe.Y - Rec.Centro.Y) * HC_REC_PUXA;
-					}
-					P.Z += Sobe * HC_REC_SUBIDA;
-					if (Sobe > 0)
-					{
-						if (P.Z - Rec.Centro.Z > Rec.Altura * HC_REC_SUBIDA_MAX) continue;
-						if (TopoMax > 0.f && P.Z - Rec.Centro.Z + Altura(Malha) * Escala * Fator * FMath::Cos(Inc) > TopoMax) continue;
-					}
-					for (int32 g = 0; g < HC_REC_GIROS; g++)
-					{
-						const FTransform Xf = Montar(P, E, Giro + g * HC_DOIS_PI / HC_REC_GIROS, Escala * Fator);
-						const float Inv = InvasaoNoRecipiente(Malha, Xf, Rec);
-						if (Inv <= 0.f) return Xf;
-						if (Inv < Melhor)
-						{
-							Melhor = Inv;
-							MelhorXf = Xf;
-						}
-					}
-				}
-	return MelhorXf;
-}
-
 bool HastesCorte::Leque(const FString& Id, const FVector& Fundo, float AlturaMax, float RaioBalde, int32 N, int32 Semente,
-	float Abertura, float Botoes, TArray<FHastePosta>& Saida, const FRecipienteHaste* Recipiente)
+	float Abertura, float Botoes, TArray<FHastePosta>& Saida)
 {
 	if (N <= 0 || !Haste(Id, 0)) return false;
 	FRandomStream R(Semente);
@@ -255,11 +159,10 @@ bool HastesCorte::Leque(const FString& Id, const FVector& Fundo, float AlturaMax
 		if (Alto * Escala > Limite) Escala = Limite / Alto;
 		Escala = FMath::Max(Escala, HC_ESCALA_MIN);
 		const FVector Pe = Fundo - Radial * (RaioBalde * 0.55f * K) + FVector(0.f, 0.f, R.FRandRange(0.f, 2.f));
-		const float Giro = R.FRandRange(0.f, HC_DOIS_PI);
+		const FQuat Q = FQuat::FindBetweenNormals(FVector::UpVector, Eixo.GetSafeNormal()) * FQuat(FVector::UpVector, R.FRandRange(0.f, HC_DOIS_PI));
 		FHastePosta P;
 		P.Malha = Malha;
-		if (Recipiente) P.Xf = EncaixarNoRecipiente(Malha, Pe, Eixo, Giro, Escala, *Recipiente, AlturaMax);
-		else P.Xf = FTransform(FQuat::FindBetweenNormals(FVector::UpVector, Eixo.GetSafeNormal()) * FQuat(FVector::UpVector, Giro), Pe, FVector(Escala));
+		P.Xf = FTransform(Q, Pe, FVector(Escala));
 		Saida.Add(P);
 	}
 	return Saida.Num() > 0;

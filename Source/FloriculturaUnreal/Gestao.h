@@ -46,8 +46,6 @@ public:
 	void AoMinuto();                          // energia do minuto; de hora em hora: validade, plantas passadas
 	void AoPulsoIrrigacao();                  // antes do pulso mudar a agua dos vasos
 	void AoRegarVaso(int32 VasoId);           // antes do regador mudar a agua do vaso
-	/** Rega por gotejo (IrrigacaoManual.cpp): Litros gastos no total, dos quais LitrosDesp escorreram (gotejador sem vaso, vaso morto ou ja cheio). Mesma tarifa. */
-	void AoGotejar(float Litros, float LitrosDesp);
 	void AoMorrer(int32 VasoId);              // a planta acabou de morrer
 	void AoDescartarVaso(int32 VasoId);       // planta morta jogada fora (antes de liberar o vaso)
 	/** Custo do dia aberto (cobrado pelo AMundoFlor no fechamento). */

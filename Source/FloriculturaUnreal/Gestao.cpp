@@ -299,19 +299,6 @@ void UGestao::AoRegarVaso(int32 VasoId)
 	if (Desp > 0.f) Desperdicio(EDesp::Agua, Desp, Desp * GES_TARIFA_M3 / 1000.f);
 }
 
-void UGestao::AoGotejar(float Litros, float LitrosDesp)
-{
-	// Registro de gotejo das fileiras e botoeira das estufas (agente IRRIGACAO MANUAL): mesma conta de agua do dia.
-	if (!M || Dias.Num() == 0 || Litros <= 0.f) return;
-	const float Desp = FMath::Clamp(LitrosDesp, 0.f, Litros);
-	FDiaGestao& D = Dias.Last();
-	D.Litros += Litros;
-	D.LitrosDesp += Desp;
-	Total.Litros += Litros;
-	Total.LitrosDesp += Desp;
-	if (Desp > 0.f) Desperdicio(EDesp::Agua, Desp, Desp * GES_TARIFA_M3 / 1000.f);
-}
-
 float UGestao::CustoAguaDia() const
 {
 	return Dias.Num() > 0 ? Dias.Last().Litros * GES_TARIFA_M3 / 1000.f : 0.f;

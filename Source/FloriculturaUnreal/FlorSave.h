@@ -31,25 +31,6 @@ struct FVasoSalvo
 	bool bMorta = false;
 };
 
-/**
- * Carrinho de flores empurravel (Carrinho.cpp, agente LOGISTICA): onde ficou e os vasos reais nas prateleiras.
- * Mesmos campos de vaso do FVasoSalvo (Slot fica INDEX_NONE); Lugares[k] = casa do vaso k (0..23).
- */
-USTRUCT()
-struct FCarrinhoSalvo
-{
-	GENERATED_BODY()
-
-	UPROPERTY()
-	FVector Pos = FVector::ZeroVector;   // cm, centro no chao (zero = fica no lugar de sempre)
-	UPROPERTY()
-	float Yaw = 0.f;
-	UPROPERTY()
-	TArray<FVasoSalvo> Vasos;
-	UPROPERTY()
-	TArray<int32> Lugares;
-};
-
 /** Encomenda de material de buques feita no quadro do deposito (agente LOJA, Deposito.cpp). */
 USTRUCT()
 struct FEncomendaSalva
@@ -116,9 +97,6 @@ public:
 	TMap<FString, float> Precos;         // tabela de precos do jogador (Precos.cpp): chave do produto -> R$; sem chave = sugerido
 	UPROPERTY()
 	TArray<FString> ManuseaveisNaMesa;   // objetos deixados na mesa de montagem ("Id=Lugar", Manuseaveis.cpp); o resto volta ao lugar
-	/** Carrinhos de flores (Carrinho.cpp, agente LOGISTICA), na ordem do ACarrinhos. Vazio (save antigo) = vazios nos lugares. */
-	UPROPERTY()
-	TArray<FCarrinhoSalvo> Carrinhos;
 
 	// Apresentacao e passo a passo (Apresentacao.cpp / Assistente.cpp, agente ONBOARDING). Os padroes valem "ja visto"
 	// de proposito: o save grava so o que difere do padrao, entao um save antigo (sem estes campos) volta como visto.

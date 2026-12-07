@@ -47,37 +47,13 @@ namespace HastesCorte
 	};
 
 	/**
-	 * Recipiente redondo das hastes (balde, vaso de vidro, vasinho), no mesmo espaco das hastes (cm): Centro = centro
-	 * do fundo; a parede de DENTRO vai de RaioFundo (no fundo) a RaioBoca (na borda, Altura acima do Centro).
-	 * Altura <= 0 = sem recipiente.
-	 */
-	struct FRecipienteHaste
-	{
-		FVector Centro = FVector::ZeroVector;
-		float RaioFundo = 0.f, RaioBoca = 0.f, Altura = 0.f;
-	};
-
-	/** Quanto (cm) a haste posta (folhas, talo e flor) passa da parede de dentro abaixo da borda; <= 0 = nao passa. */
-	float InvasaoNoRecipiente(const UStaticMesh* Malha, const FTransform& Xf, const FRecipienteHaste& Rec);
-
-	/**
-	 * Haste com o pe em Pe, o talo na direcao Eixo, girada Giro (rad) em volta do talo: devolve a transformacao que
-	 * nao deixa folha nem talo atravessar a parede abaixo da borda (por cima pode passar e cair para fora). Mexe o
-	 * minimo, nesta ordem: gira no proprio eixo, deixa mais em pe, puxa o pe para o meio e sobe o pe (escondido no
-	 * balde, sem a cabeca passar de TopoMax acima do Centro; 0 = sem limite). Sem recipiente/envelope: a original.
-	 */
-	FTransform EncaixarNoRecipiente(const UStaticMesh* Malha, const FVector& Pe, const FVector& Eixo, float Giro, float Escala,
-		const FRecipienteHaste& Rec, float TopoMax = 0.f);
-
-	/**
 	 * Maco em leque dentro de um balde ou vaso: N hastes com o pe no fundo (Fundo, cm, centro do fundo), cada uma
 	 * inclinada para fora (ate Abertura graus, as de fora mais), giradas e com alturas variadas; as cabecas ficam
 	 * abaixo de AlturaMax (cm acima do Fundo, a haste e encolhida se precisar). O pe fica do lado oposto da
 	 * inclinacao (cruzam no meio do balde, como no balde real). Saida no mesmo espaco do Fundo. false sem malha.
-	 * Com Recipiente, cada haste passa por EncaixarNoRecipiente (folhas nao atravessam a parede do vaso).
 	 */
 	bool Leque(const FString& Id, const FVector& Fundo, float AlturaMax, float RaioBalde, int32 N, int32 Semente,
-		float Abertura, float Botoes, TArray<FHastePosta>& Saida, const FRecipienteHaste* Recipiente = nullptr);
+		float Abertura, float Botoes, TArray<FHastePosta>& Saida);
 
 	/** Grupo de instancias de uma malha de haste (sem colisao). bMovel para o que e limpo/redesenhado ou anda. */
 	UInstancedStaticMeshComponent* NovoGrupo(AActor* Dono, USceneComponent* Pai, UStaticMesh* Malha, bool bMovel, bool bSombra, bool bHier);
