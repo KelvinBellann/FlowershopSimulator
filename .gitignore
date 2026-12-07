@@ -1,1 +1,10 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Build/
+*.sln
+*.slnx
+*.log
 compactados/
+Importar/
